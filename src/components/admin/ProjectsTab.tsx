@@ -12,6 +12,7 @@ import {
   EmptyState,
   Modal,
   PaginationBar,
+  SelectDropdown,
   StatusBadge,
   useToast,
 } from "@/components/ui/Primitives";
@@ -231,20 +232,19 @@ export function ProjectsTab({ role }: { role: AdminRole }) {
             setPage(1);
           }}
         />
-        <select
-          className="form-control"
-          style={{ maxWidth: "220px", padding: "0.6rem 0.9rem" }}
+        <SelectDropdown
+          id="proj-cat-filter"
+          style={{ maxWidth: "240px" }}
           value={categoryFilter}
-          onChange={(e) => {
-            setCategoryFilter(e.target.value);
+          options={[
+            { value: "all", label: "All Categories" },
+            ...CATEGORIES.map((c) => ({ value: c.key, label: c.label })),
+          ]}
+          onChange={(val) => {
+            setCategoryFilter(val);
             setPage(1);
           }}
-        >
-          <option value="all">All Categories</option>
-          {CATEGORIES.map((c) => (
-            <option key={c.key} value={c.key}>{c.label}</option>
-          ))}
-        </select>
+        />
       </div>
 
       {isLoading ? (
@@ -325,9 +325,12 @@ export function ProjectsTab({ role }: { role: AdminRole }) {
             </div>
             <div>
               <label className="form-label" htmlFor="p-cat">Category *</label>
-              <select id="p-cat" className="form-control" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                {CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-              </select>
+              <SelectDropdown
+                id="p-cat"
+                value={form.category}
+                options={CATEGORIES.map((c) => ({ value: c.key, label: c.label }))}
+                onChange={(val) => setForm({ ...form, category: val })}
+              />
             </div>
             <div>
               <label className="form-label" htmlFor="p-loc">Location *</label>

@@ -7,7 +7,7 @@ import {
   useAdminMutation,
   useAdminUsers,
 } from "@/hooks/admin/useAdminQueries";
-import { Modal, PaginationBar, StatusBadge, useToast } from "@/components/ui/Primitives";
+import { Modal, PaginationBar, SelectDropdown, StatusBadge, useToast } from "@/components/ui/Primitives";
 
 export function UsersAuditTab({ currentUserId }: { currentUserId: number }) {
   const { notify } = useToast();
@@ -114,17 +114,18 @@ export function UsersAuditTab({ currentUserId }: { currentUserId: number }) {
                       <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>{u.email}</span>
                     </td>
                     <td>
-                      <select
-                        className="form-control"
-                        style={{ padding: "0.35rem 0.55rem", fontSize: "0.8rem", width: 150 }}
+                      <SelectDropdown
+                        compact
+                        style={{ width: 165 }}
                         value={u.role}
                         disabled={u.id === currentUserId}
-                        onChange={(e) => changeUserRole(u, e.target.value as AdminRole)}
-                      >
-                        <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-                        <option value="EDITOR">EDITOR</option>
-                        <option value="VIEWER">VIEWER</option>
-                      </select>
+                        options={[
+                          { value: "SUPER_ADMIN", label: "SUPER_ADMIN" },
+                          { value: "EDITOR", label: "EDITOR" },
+                          { value: "VIEWER", label: "VIEWER" },
+                        ]}
+                        onChange={(val) => changeUserRole(u, val as AdminRole)}
+                      />
                     </td>
                     <td>
                       <StatusBadge label={u.is_active ? "Active" : "Disabled"} tone={u.is_active ? "success" : "danger"} />
@@ -214,11 +215,16 @@ export function UsersAuditTab({ currentUserId }: { currentUserId: number }) {
           </div>
           <div>
             <label className="form-label" htmlFor="u-role">Role *</label>
-            <select id="u-role" className="form-control" value={role} onChange={(e) => setRole(e.target.value as AdminRole)}>
-              <option value="EDITOR">EDITOR (Manage Content &amp; Uploads)</option>
-              <option value="VIEWER">VIEWER (Read-Only Audit)</option>
-              <option value="SUPER_ADMIN">SUPER_ADMIN (Full Access)</option>
-            </select>
+            <SelectDropdown
+              id="u-role"
+              value={role}
+              options={[
+                { value: "EDITOR", label: "EDITOR (Manage Content & Uploads)" },
+                { value: "VIEWER", label: "VIEWER (Read-Only Audit)" },
+                { value: "SUPER_ADMIN", label: "SUPER_ADMIN (Full Access)" },
+              ]}
+              onChange={(val) => setRole(val as AdminRole)}
+            />
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem" }}>
             <button type="button" className="btn btn-outline-dark" onClick={() => setModalOpen(false)}>Cancel</button>

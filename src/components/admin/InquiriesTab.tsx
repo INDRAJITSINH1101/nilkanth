@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { AdminRole, InquiryDTO } from "@/lib/dto";
 import { useAdminInquiries, useAdminMutation } from "@/hooks/admin/useAdminQueries";
-import { ConfirmDialog, EmptyState, PaginationBar, StatusBadge, useToast } from "@/components/ui/Primitives";
+import { ConfirmDialog, EmptyState, PaginationBar, SelectDropdown, StatusBadge, useToast } from "@/components/ui/Primitives";
 
 function csvSafeCell(value: unknown): string {
   let str = value === null || value === undefined ? "" : String(value);
@@ -97,21 +97,22 @@ export function InquiriesTab({ role }: { role: AdminRole }) {
             setPage(1);
           }}
         />
-        <select
-          className="form-control"
-          style={{ maxWidth: "200px", padding: "0.6rem 0.9rem" }}
+        <SelectDropdown
+          id="inq-status-filter"
+          style={{ maxWidth: "220px" }}
           value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
+          options={[
+            { value: "all", label: "All Statuses" },
+            { value: "new", label: "New" },
+            { value: "contacted", label: "Contacted" },
+            { value: "in_progress", label: "In Progress" },
+            { value: "closed", label: "Closed" },
+          ]}
+          onChange={(val) => {
+            setStatusFilter(val);
             setPage(1);
           }}
-        >
-          <option value="all">All Statuses</option>
-          <option value="new">New</option>
-          <option value="contacted">Contacted</option>
-          <option value="in_progress">In Progress</option>
-          <option value="closed">Closed</option>
-        </select>
+        />
       </div>
 
       {isLoading ? (
@@ -146,17 +147,18 @@ export function InquiriesTab({ role }: { role: AdminRole }) {
                     <td style={{ maxWidth: 280, fontSize: "0.85rem" }}>{inq.message}</td>
                     <td>
                       {canEdit ? (
-                        <select
-                          className="form-control"
-                          style={{ padding: "0.35rem 0.55rem", fontSize: "0.8rem", width: 130 }}
+                        <SelectDropdown
+                          compact
+                          style={{ width: 145 }}
                           value={inq.status}
-                          onChange={(e) => updateStatus(inq, e.target.value as InquiryDTO["status"])}
-                        >
-                          <option value="new">new</option>
-                          <option value="contacted">contacted</option>
-                          <option value="in_progress">in_progress</option>
-                          <option value="closed">closed</option>
-                        </select>
+                          options={[
+                            { value: "new", label: "New" },
+                            { value: "contacted", label: "Contacted" },
+                            { value: "in_progress", label: "In Progress" },
+                            { value: "closed", label: "Closed" },
+                          ]}
+                          onChange={(val) => updateStatus(inq, val as InquiryDTO["status"])}
+                        />
                       ) : (
                         <StatusBadge label={inq.status} tone={toneMap[inq.status]} />
                       )}

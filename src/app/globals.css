@@ -207,3 +207,98 @@
     padding: 0.85rem 1rem;
   }
 }
+
+/* Reusable Project-Themed SelectDropdown */
+.ui-select-wrap {
+  position: relative;
+  width: 100%;
+}
+.ui-select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.72rem 1rem;
+  border: 1.5px solid var(--color-wood-border);
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  color: var(--color-blue);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: var(--transition);
+}
+.ui-select-trigger.compact {
+  padding: 0.42rem 0.75rem;
+  font-size: 0.8rem;
+  border-radius: 7px;
+}
+.ui-select-trigger:hover:not(:disabled) {
+  background-color: var(--color-cream-soft);
+  border-color: var(--color-wood);
+}
+.ui-select-trigger.open,
+.ui-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--color-wood);
+  box-shadow: 0 0 0 3px var(--color-wood-glow);
+}
+.ui-select-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background-color: #f8fafc;
+}
+.ui-select-chevron {
+  color: var(--color-wood);
+  font-size: 0.75rem;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+.ui-select-trigger.open .ui-select-chevron {
+  transform: rotate(180deg);
+}
+.ui-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 180px;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1.5px solid var(--color-wood-border);
+  border-radius: 10px;
+  padding: 0.35rem;
+  box-shadow: 0 16px 38px rgba(15, 41, 74, 0.16);
+  z-index: 3500;
+}
+.ui-select-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-body);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ui-select-option:hover {
+  background-color: var(--bg-canvas);
+  color: var(--color-blue);
+}
+.ui-select-option.selected {
+  background-color: var(--color-wood-bg);
+  color: var(--color-wood);
+  font-weight: 700;
+}

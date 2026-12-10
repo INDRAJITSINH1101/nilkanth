@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { AdminRole, PublicBlogDTO } from "@/lib/dto";
 import { uploadImageFile, useAdminBlogs, useAdminMutation } from "@/hooks/admin/useAdminQueries";
-import { ConfirmDialog, EmptyState, Modal, StatusBadge, useToast } from "@/components/ui/Primitives";
+import { ConfirmDialog, EmptyState, Modal, SelectDropdown, StatusBadge, useToast } from "@/components/ui/Primitives";
 
 type BlogForm = {
   id?: number;
@@ -191,10 +191,15 @@ export function BlogsTab({ role }: { role: AdminRole }) {
             </div>
             <div>
               <label className="form-label" htmlFor="b-status">Status *</label>
-              <select id="b-status" className="form-control" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as "draft" | "published" })}>
-                <option value="published">Published (Live)</option>
-                <option value="draft">Draft (Hidden)</option>
-              </select>
+              <SelectDropdown
+                id="b-status"
+                value={form.status}
+                options={[
+                  { value: "published", label: "Published (Live)" },
+                  { value: "draft", label: "Draft (Hidden)" },
+                ]}
+                onChange={(val) => setForm({ ...form, status: val as "draft" | "published" })}
+              />
             </div>
           </div>
 

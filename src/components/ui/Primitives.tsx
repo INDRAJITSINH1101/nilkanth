@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 export type ToastType = "success" | "error" | "info";
 
@@ -294,6 +294,97 @@ export function EmptyState({ title, description }: { title: string; description:
     <div style={{ textAlign: "center", padding: "3rem 1.5rem", background: "#fff", borderRadius: "14px", border: "1px dashed var(--border-medium)" }}>
       <h4 style={{ marginBottom: "0.45rem", color: "var(--color-blue)" }}>{title}</h4>
       <p style={{ margin: 0, color: "var(--text-muted)", fontSize: "0.94rem" }}>{description}</p>
+    </div>
+  );
+}
+
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+export function SelectDropdown({
+  id,
+  value,
+  options,
+  onChange,
+  disabled = false,
+  compact = false,
+  placeholder = "Select option",
+  style,
+}: {
+  id?: string;
+  value: string;
+  options: SelectOption[];
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  compact?: boolean;
+  placeholder?: string;
+  style?: React.CSSProperties;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const current = options.find((o) => o.value === value);
+
+  return (
+    <div ref={wrapRef} className="ui-select-wrap" style={style}>
+      <button
+        id={id}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`ui-select-trigger ${compact ? "compact" : ""} ${open ? "open" : ""}`}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {current ? current.label : placeholder}
+        </span>
+        <span className="ui-select-chevron" aria-hidden="true">▼</span>
+      </button>
+
+      {open ? (
+        <div className="ui-select-menu" role="listbox" aria-labelledby={id}>
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                className={`ui-select-option ${isSelected ? "selected" : ""}`}
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+              >
+                <span>{opt.label}</span>
+                {isSelected ? <span aria-hidden="true">✓</span> : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
     </div>
   );
 }

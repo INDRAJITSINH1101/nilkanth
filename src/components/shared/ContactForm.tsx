@@ -3,6 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { SelectDropdown } from "@/components/ui/Primitives";
 import { contactSchema } from "@/lib/validation";
 
 const SERVICE_OPTIONS = [
@@ -136,19 +137,17 @@ export function ContactForm() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "1rem" }}>
         <div className="form-group">
           <label className="form-label" htmlFor="c-service">Service Division *</label>
-          <select
+          <SelectDropdown
             id="c-service"
-            className="form-control"
             value={serviceInterest}
-            onChange={(e) => setServiceInterest(e.target.value)}
-          >
-            {!SERVICE_OPTIONS.includes(serviceInterest) ? (
-              <option value={serviceInterest}>{serviceInterest}</option>
-            ) : null}
-            {SERVICE_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>{opt}</option>
-            ))}
-          </select>
+            options={[
+              ...(!SERVICE_OPTIONS.includes(serviceInterest)
+                ? [{ value: serviceInterest, label: serviceInterest }]
+                : []),
+              ...SERVICE_OPTIONS.map((opt) => ({ value: opt, label: opt })),
+            ]}
+            onChange={(val) => setServiceInterest(val)}
+          />
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="c-location">Project Location</label>
