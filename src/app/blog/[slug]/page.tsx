@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { sanitizeBlogHtml } from "@/lib/security";
+import { sanitizeBlogHtml } from "@/lib/sanitize";
 import { getBlogBySlug } from "@/server/services/catalog.service";
 
 export const dynamic = "force-dynamic";

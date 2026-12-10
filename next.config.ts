@@ -34,7 +34,9 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  serverExternalPackages: ["isomorphic-dompurify", "jsdom", "mysql2", "bcryptjs"],
   experimental: {
+    optimizePackageImports: ["lucide-react", "@tanstack/react-query"],
     staleTimes: {
       dynamic: 300,
       static: 300,

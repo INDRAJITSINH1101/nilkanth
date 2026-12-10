@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import DOMPurify from "isomorphic-dompurify";
 import path from "path";
 
 const globalRateStore = globalThis as unknown as {
@@ -72,22 +71,6 @@ export function verifySameOrigin(req: NextRequest): boolean {
 
   // Non-browser API clients without Origin/Referer must still carry valid HttpOnly cookie auth
   return true;
-}
-
-export function sanitizeBlogHtml(dirtyHtml: string): string {
-  return DOMPurify.sanitize(dirtyHtml, {
-    ALLOWED_TAGS: [
-      "h1", "h2", "h3", "h4", "h5", "h6",
-      "p", "br", "hr", "blockquote", "pre", "code",
-      "ul", "ol", "li", "strong", "b", "em", "i", "u",
-      "a", "img", "table", "thead", "tbody", "tr", "th", "td",
-      "div", "span",
-    ],
-    ALLOWED_ATTR: ["href", "target", "rel", "src", "alt", "title", "class", "style"],
-    FORBID_TAGS: ["script", "iframe", "object", "embed", "form", "input", "svg", "math"],
-    FORBID_ATTR: ["onerror", "onload", "onclick", "onmouseover", "onfocus", "srcdoc"],
-    ALLOW_DATA_ATTR: false,
-  });
 }
 
 export function sanitizeRedirectPath(nextPath: string | null | undefined, fallback = "/admin"): string {

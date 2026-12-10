@@ -16,7 +16,8 @@ import {
   type PublicServiceDTO,
   type ServiceHubDTO,
 } from "@/lib/dto";
-import { sanitizeBlogHtml, slugify } from "@/lib/security";
+import { sanitizeBlogHtml } from "@/lib/sanitize";
+import { slugify } from "@/lib/security";
 import { ALLOWED_SETTING_KEYS } from "@/lib/validation";
 
 const CATEGORY_NAME_MAP: Record<string, string> = {
