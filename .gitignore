@@ -1,0 +1,27 @@
+# Dependencies & build
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Environment & secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+
+# Database backups & runtime uploads
+database/backups/*.sql
+database/backups/*.gz
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+playwright-report/
+test-results/
