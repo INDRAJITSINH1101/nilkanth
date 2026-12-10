@@ -56,10 +56,10 @@ export default async function AboutPage() {
           </div>
 
           <div style={{ textAlign: "center", marginTop: "3rem", display: "flex", justifyContent: "center", gap: "1rem", flexWrap: "wrap" }}>
-            <Link href="/portfolio" className="btn btn-blue" style={{ color: "#fff" }}>
+            <Link prefetch={false} href="/portfolio" className="btn btn-blue" style={{ color: "#fff" }}>
               View Our Portfolio →
             </Link>
-            <Link href="/contact" className="btn btn-outline-dark">
+            <Link prefetch={false} href="/contact" className="btn btn-outline-dark">
               Visit Ridham Plaza Studio
             </Link>
           </div>

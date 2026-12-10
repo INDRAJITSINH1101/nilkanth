@@ -48,7 +48,7 @@ export default async function ServicesIndexPage() {
             ))}
           </div>
           <div style={{ textAlign: "center", marginTop: "3rem" }}>
-            <Link href="/contact" className="btn btn-primary" style={{ color: "#fff" }}>
+            <Link prefetch={false} href="/contact" className="btn btn-primary" style={{ color: "#fff" }}>
               Request Custom Scope Proposal →
             </Link>
           </div>

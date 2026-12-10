@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { recordAuditLog } from "@/lib/audit";
 import { createAdminHandler } from "@/lib/api-handler";
 import { ALLOWED_SETTING_KEYS, settingsUpdateSchema } from "@/lib/validation";
@@ -36,6 +36,7 @@ export const POST = createAdminHandler({
       userAgent,
     });
 
+    revalidateTag("settings");
     revalidatePath("/");
     revalidatePath("/about");
     revalidatePath("/contact");

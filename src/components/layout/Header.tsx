@@ -78,7 +78,7 @@ export function Header({
 
       <header className="site-header">
         <div className="container site-navbar">
-          <Link href="/" className="brand-logo-wrap" aria-label="Nilkanth Architects Home">
+          <Link prefetch={false} href="/" className="brand-logo-wrap" aria-label="Nilkanth Architects Home">
             <img src="/images/logo-official.png" alt="Nilkanth Architects Logo" className="brand-logo-img" />
             <div>
               <div className="brand-title" style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.18rem", color: "var(--color-blue)", lineHeight: 1.1 }}>
@@ -93,17 +93,17 @@ export function Header({
           <nav aria-label="Primary navigation">
             <ul className="nav-menu desktop-nav-menu">
               <li>
-                <Link href="/" className={`nav-link ${pathname === "/" ? "active" : ""}`}>
+                <Link prefetch={false} href="/" className={`nav-link ${pathname === "/" ? "active" : ""}`}>
                   Home
                 </Link>
               </li>
               <li>
-                <Link href="/about" className={`nav-link ${pathname === "/about" ? "active" : ""}`}>
+                <Link prefetch={false} href="/about" className={`nav-link ${pathname === "/about" ? "active" : ""}`}>
                   About
                 </Link>
               </li>
               <li className="nav-dropdown nav-dropdown-mega">
-                <Link
+                <Link prefetch={false}
                   href="/services"
                   className={`nav-link ${pathname.startsWith("/services") ? "active" : ""}`}
                   aria-haspopup="true"
@@ -115,12 +115,12 @@ export function Header({
                     <div className="mega-col">
                       <div className="mega-col-header">
                         <span className="mega-col-title">01. Architectural</span>
-                        <Link href="/services/architecture" className="mega-col-viewall">Hub →</Link>
+                        <Link prefetch={false} href="/services/architecture" className="mega-col-viewall">Hub →</Link>
                       </div>
                       <ul className="mega-menu-list">
                         {archServices.map((s) => (
                           <li key={s.slug}>
-                            <Link href={`/services/${s.slug}`} className="mega-menu-link">
+                            <Link prefetch={false} href={`/services/${s.slug}`} className="mega-menu-link">
                               <span className="item-bullet">▸</span>
                               <span className="mega-link-text">{s.name}</span>
                             </Link>
@@ -132,12 +132,12 @@ export function Header({
                     <div className="mega-col">
                       <div className="mega-col-header">
                         <span className="mega-col-title">02. Construction</span>
-                        <Link href="/services/construction" className="mega-col-viewall">Hub →</Link>
+                        <Link prefetch={false} href="/services/construction" className="mega-col-viewall">Hub →</Link>
                       </div>
                       <ul className="mega-menu-list">
                         {constServices.map((s) => (
                           <li key={s.slug}>
-                            <Link href={`/services/${s.slug}`} className="mega-menu-link">
+                            <Link prefetch={false} href={`/services/${s.slug}`} className="mega-menu-link">
                               <span className="item-bullet">▸</span>
                               <span className="mega-link-text">{s.name}</span>
                             </Link>
@@ -149,12 +149,12 @@ export function Header({
                     <div className="mega-col">
                       <div className="mega-col-header">
                         <span className="mega-col-title">03. Consultancy &amp; PMC</span>
-                        <Link href="/services/consultancy" className="mega-col-viewall">Hub →</Link>
+                        <Link prefetch={false} href="/services/consultancy" className="mega-col-viewall">Hub →</Link>
                       </div>
                       <ul className="mega-menu-list mega-menu-list-split">
                         {consultServices.map((s) => (
                           <li key={s.slug}>
-                            <Link href={`/services/${s.slug}`} className="mega-menu-link">
+                            <Link prefetch={false} href={`/services/${s.slug}`} className="mega-menu-link">
                               <span className="item-bullet">▸</span>
                               <span className="mega-link-text">{s.name}</span>
                             </Link>
@@ -166,24 +166,24 @@ export function Header({
                   <div className="mega-menu-footer-bar">
                     <span>4 Core Divisions • {services.length} Specialized In-House Disciplines</span>
                     <div style={{ display: "flex", gap: "1.25rem" }}>
-                      <Link href="/services/interior" className="mega-menu-footer-link">Luxury Interior Studio →</Link>
-                      <Link href="/services" className="mega-menu-footer-link">All Services →</Link>
+                      <Link prefetch={false} href="/services/interior" className="mega-menu-footer-link">Luxury Interior Studio →</Link>
+                      <Link prefetch={false} href="/services" className="mega-menu-footer-link">All Services →</Link>
                     </div>
                   </div>
                 </div>
               </li>
               <li>
-                <Link href="/portfolio" className={`nav-link ${pathname.startsWith("/portfolio") ? "active" : ""}`}>
+                <Link prefetch={false} href="/portfolio" className={`nav-link ${pathname.startsWith("/portfolio") ? "active" : ""}`}>
                   Portfolio
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className={`nav-link ${pathname.startsWith("/blog") ? "active" : ""}`}>
+                <Link prefetch={false} href="/blog" className={`nav-link ${pathname.startsWith("/blog") ? "active" : ""}`}>
                   Insights
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="btn btn-primary" style={{ padding: "0.62rem 1.2rem", fontSize: "0.8rem", color: "#fff" }}>
+                <Link prefetch={false} href="/contact" className="btn btn-primary" style={{ padding: "0.62rem 1.2rem", fontSize: "0.8rem", color: "#fff" }}>
                   Consult Now
                 </Link>
               </li>
@@ -221,7 +221,7 @@ export function Header({
         <div className="mobile-drawer-body">
           <div className="mobile-nav-links">
             {navItems.map((item) => (
-              <Link
+              <Link prefetch={false}
                 key={item.href}
                 href={item.href}
                 className={`mobile-nav-item ${pathname === item.href ? "active" : ""}`}
@@ -255,11 +255,11 @@ export function Header({
                     </button>
                     {activeDiv === d.key ? (
                       <div className="mobile-sublinks-box">
-                        <Link href={`/services/${d.key}`} className="mobile-div-overview-link">
+                        <Link prefetch={false} href={`/services/${d.key}`} className="mobile-div-overview-link">
                           View Division Hub →
                         </Link>
                         {d.items.map((s, idx) => (
-                          <Link key={s.slug} href={`/services/${s.slug}`} className="mobile-sublink-item">
+                          <Link prefetch={false} key={s.slug} href={`/services/${s.slug}`} className="mobile-sublink-item">
                             <span className="mobile-sublink-num">{String(idx + 1).padStart(2, "0")}</span>
                             <span className="mobile-sublink-title">{s.name}</span>
                           </Link>
@@ -268,7 +268,7 @@ export function Header({
                     ) : null}
                   </div>
                 ))}
-                <Link href="/services/interior" className="mobile-master-services-btn">
+                <Link prefetch={false} href="/services/interior" className="mobile-master-services-btn">
                   Luxury Interior Studio
                 </Link>
               </div>
@@ -276,7 +276,7 @@ export function Header({
           </div>
 
           <div className="mobile-drawer-cta">
-            <Link href="/contact" className="btn btn-primary" style={{ color: "#fff" }}>
+            <Link prefetch={false} href="/contact" className="btn btn-primary" style={{ color: "#fff" }}>
               Schedule Consultation
             </Link>
             <a href={`tel:${phoneRaw}`} className="btn btn-outline-dark">

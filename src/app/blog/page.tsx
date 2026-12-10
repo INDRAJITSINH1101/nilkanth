@@ -40,7 +40,7 @@ export default async function BlogIndexPage() {
             <div className="gallery-grid">
               {blogs.map((b) => (
                 <article className="gallery-card" key={b.id}>
-                  <Link href={`/blog/${b.slug}`}>
+                  <Link prefetch={false} href={`/blog/${b.slug}`}>
                     <div className="gallery-thumb-wrap">
                       <img
                         src={b.cover_image}
@@ -57,10 +57,10 @@ export default async function BlogIndexPage() {
                       <span>{b.read_time}</span>
                     </div>
                     <h2 className="gallery-title">
-                      <Link href={`/blog/${b.slug}`}>{b.title}</Link>
+                      <Link prefetch={false} href={`/blog/${b.slug}`}>{b.title}</Link>
                     </h2>
                     <p className="gallery-desc" style={{ marginBottom: "1rem" }}>{b.excerpt}</p>
-                    <Link href={`/blog/${b.slug}`} style={{ fontWeight: 700, color: "var(--color-red)", fontSize: "0.86rem" }}>
+                    <Link prefetch={false} href={`/blog/${b.slug}`} style={{ fontWeight: 700, color: "var(--color-red)", fontSize: "0.86rem" }}>
                       Read Article →
                     </Link>
                   </div>

@@ -68,10 +68,10 @@ export default async function HomePage() {
               "Multidisciplinary architectural design, luxury interior architecture, turnkey construction, and AUDA/AMC consultancy delivering iconic landmarks since 1972."}
           </p>
           <div className="hero-atelier-actions">
-            <Link href="/portfolio" className="btn btn-primary" style={{ color: "#fff" }}>
+            <Link prefetch={false} href="/portfolio" className="btn btn-primary" style={{ color: "#fff" }}>
               Explore {projects.length} Landmarks →
             </Link>
-            <Link href="/contact" className="btn btn-outline-light">
+            <Link prefetch={false} href="/contact" className="btn btn-outline-light">
               Schedule Studio Consultation
             </Link>
           </div>
@@ -98,10 +98,10 @@ export default async function HomePage() {
                   "Nilkanth Architects & Construction And Consultancy unites architectural vision, structural engineering, and turnkey delivery across commercial, healthcare, residential, and industrial sectors in Gujarat."}
               </p>
               <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginTop: "1.5rem" }}>
-                <Link href="/about" className="btn btn-blue" style={{ color: "#fff" }}>
+                <Link prefetch={false} href="/about" className="btn btn-blue" style={{ color: "#fff" }}>
                   Our 54-Year Heritage →
                 </Link>
-                <Link href="/services" className="btn btn-outline-dark">
+                <Link prefetch={false} href="/services" className="btn btn-outline-dark">
                   View All {services.length} Services
                 </Link>
               </div>
@@ -159,7 +159,7 @@ export default async function HomePage() {
                 Every technical capability required for modern real estate, residential, and industrial execution.
               </p>
             </div>
-            <Link href="/services" className="btn btn-outline-dark">
+            <Link prefetch={false} href="/services" className="btn btn-outline-dark">
               Explore All {services.length} Services →
             </Link>
           </div>
@@ -194,7 +194,7 @@ export default async function HomePage() {
                 <li>Hospitality cafes, corporate suites, and ultra-luxury residences</li>
                 <li>Integrated MEP, concealed HVAC &amp; architectural lighting design</li>
               </ul>
-              <Link href="/services/interior" className="btn btn-accent" style={{ color: "#fff" }}>
+              <Link prefetch={false} href="/services/interior" className="btn btn-accent" style={{ color: "#fff" }}>
                 Explore Interior Studio →
               </Link>
             </div>
@@ -262,7 +262,7 @@ export default async function HomePage() {
           <p style={{ color: "#cbd5e1", marginBottom: "1.75rem" }}>
             Speak directly with our principal architects and turnkey engineering team in Ahmedabad.
           </p>
-          <Link href="/contact" className="btn btn-primary" style={{ color: "#fff" }}>
+          <Link prefetch={false} href="/contact" className="btn btn-primary" style={{ color: "#fff" }}>
             Book a Private Consultation →
           </Link>
         </div>

@@ -78,7 +78,7 @@ export default async function ServiceOrHubPage({
                     </li>
                   ))}
                 </ul>
-                <Link href={`/contact?service=${encodeURIComponent(hub.title)}`} className="btn btn-primary" style={{ color: "#fff" }}>
+                <Link prefetch={false} href={`/contact?service=${encodeURIComponent(hub.title)}`} className="btn btn-primary" style={{ color: "#fff" }}>
                   Consult Division Lead →
                 </Link>
               </div>
@@ -131,8 +131,8 @@ export default async function ServiceOrHubPage({
       <section className="section-padding-sm bg-dark">
         <div className="container">
           <div style={{ marginBottom: "0.85rem", fontSize: "0.86rem", color: "#cbd5e1" }}>
-            <Link href="/services">Services</Link> /{" "}
-            <Link href={`/services/${service.division}`}>{service.division_label}</Link> /{" "}
+            <Link prefetch={false} href="/services">Services</Link> /{" "}
+            <Link prefetch={false} href={`/services/${service.division}`}>{service.division_label}</Link> /{" "}
             <span style={{ color: "#fbbf24" }}>{service.name}</span>
           </div>
           <h1 className="section-title" style={{ color: "#fff" }}>{service.name}</h1>
@@ -163,7 +163,7 @@ export default async function ServiceOrHubPage({
                 </div>
               ) : null}
 
-              <Link href={`/contact?service=${encodeURIComponent(service.name)}`} className="btn btn-primary" style={{ color: "#fff" }}>
+              <Link prefetch={false} href={`/contact?service=${encodeURIComponent(service.name)}`} className="btn btn-primary" style={{ color: "#fff" }}>
                 Inquire About {service.name} →
               </Link>
             </div>

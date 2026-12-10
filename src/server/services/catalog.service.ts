@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { RowDataPacket } from "mysql2/promise";
 import { dbExecute, dbQuery, withTransaction } from "@/lib/db";
 import {
@@ -39,7 +41,7 @@ async function ensureUniqueSlug(table: "projects" | "blogs", baseSlug: string, e
   }
 }
 
-export async function listProjects(filters: {
+async function _listProjectsRaw(filters: {
   category?: string;
   search?: string;
   featuredOnly?: boolean;
@@ -86,13 +88,42 @@ export async function listProjects(filters: {
   return { projects: rows.map((r) => toProjectDTO(r)), total };
 }
 
-export async function getProjectBySlug(slug: string): Promise<PublicProjectDTO | null> {
-  const rows = await dbQuery<RowDataPacket[]>(
-    "SELECT * FROM projects WHERE slug = ? LIMIT 1",
-    [slug]
+export const listProjects = cache(async (filters: {
+  category?: string;
+  search?: string;
+  featuredOnly?: boolean;
+  page?: number;
+  limit?: number;
+} = {}): Promise<{ projects: PublicProjectDTO[]; total: number }> => {
+  const key = JSON.stringify({
+    c: filters.category || "all",
+    s: filters.search?.trim() || "",
+    f: Boolean(filters.featuredOnly),
+    p: filters.page || 1,
+    l: filters.limit || 0,
+  });
+  const cachedFn = unstable_cache(
+    () => _listProjectsRaw(filters),
+    ["projects-list", key],
+    { revalidate: 300, tags: ["projects"] }
   );
-  return rows[0] ? toProjectDTO(rows[0]) : null;
-}
+  return cachedFn();
+});
+
+export const getProjectBySlug = cache(async (slug: string): Promise<PublicProjectDTO | null> => {
+  const cachedFn = unstable_cache(
+    async () => {
+      const rows = await dbQuery<RowDataPacket[]>(
+        "SELECT * FROM projects WHERE slug = ? LIMIT 1",
+        [slug]
+      );
+      return rows[0] ? toProjectDTO(rows[0]) : null;
+    },
+    ["project-slug", slug],
+    { revalidate: 300, tags: ["projects"] }
+  );
+  return cachedFn();
+});
 
 export async function getRelatedProjects(category: string, excludeId: number, limit = 3): Promise<PublicProjectDTO[]> {
   const rows = await dbQuery<RowDataPacket[]>(
@@ -197,7 +228,7 @@ export async function deleteProject(id: number): Promise<boolean> {
   return res.affectedRows > 0;
 }
 
-export async function listServices(division?: string): Promise<PublicServiceDTO[]> {
+async function _listServicesRaw(division?: string): Promise<PublicServiceDTO[]> {
   const where = division ? "WHERE is_active = 1 AND division = ?" : "WHERE is_active = 1";
   const params = division ? [division] : [];
   const rows = await dbQuery<RowDataPacket[]>(
@@ -207,44 +238,92 @@ export async function listServices(division?: string): Promise<PublicServiceDTO[
   return rows.map((r) => toServiceDTO(r));
 }
 
-export async function getServiceBySlug(slug: string): Promise<PublicServiceDTO | null> {
-  const rows = await dbQuery<RowDataPacket[]>(
-    "SELECT * FROM services WHERE slug = ? AND is_active = 1 LIMIT 1",
-    [slug]
+export const listServices = cache(async (division?: string): Promise<PublicServiceDTO[]> => {
+  const cachedFn = unstable_cache(
+    () => _listServicesRaw(division),
+    ["services-list", division || "all"],
+    { revalidate: 300, tags: ["services"] }
   );
-  return rows[0] ? toServiceDTO(rows[0]) : null;
-}
+  return cachedFn();
+});
 
-export async function listServiceHubs(): Promise<ServiceHubDTO[]> {
-  const rows = await dbQuery<RowDataPacket[]>("SELECT * FROM service_hubs ORDER BY sort_order ASC");
-  return rows.map((r) => toServiceHubDTO(r));
-}
-
-export async function getServiceHubBySlug(slug: string): Promise<ServiceHubDTO | null> {
-  const rows = await dbQuery<RowDataPacket[]>("SELECT * FROM service_hubs WHERE slug = ? LIMIT 1", [slug]);
-  return rows[0] ? toServiceHubDTO(rows[0]) : null;
-}
-
-export async function listFaqs(): Promise<FaqDTO[]> {
-  const rows = await dbQuery<RowDataPacket[]>(
-    "SELECT id, question, answer, category, sort_order FROM faqs WHERE is_active = 1 ORDER BY sort_order ASC"
+export const getServiceBySlug = cache(async (slug: string): Promise<PublicServiceDTO | null> => {
+  const cachedFn = unstable_cache(
+    async () => {
+      const rows = await dbQuery<RowDataPacket[]>(
+        "SELECT * FROM services WHERE slug = ? AND is_active = 1 LIMIT 1",
+        [slug]
+      );
+      return rows[0] ? toServiceDTO(rows[0]) : null;
+    },
+    ["service-slug", slug],
+    { revalidate: 300, tags: ["services"] }
   );
-  return rows.map((r) => ({
-    id: Number(r.id),
-    question: String(r.question),
-    answer: String(r.answer),
-    category: String(r.category),
-    sort_order: Number(r.sort_order),
-  }));
+  return cachedFn();
+});
+
+export const listServiceHubs = cache(async (): Promise<ServiceHubDTO[]> => {
+  const cachedFn = unstable_cache(
+    async () => {
+      const rows = await dbQuery<RowDataPacket[]>("SELECT * FROM service_hubs ORDER BY sort_order ASC");
+      return rows.map((r) => toServiceDTOHubSafe(r));
+    },
+    ["service-hubs-all"],
+    { revalidate: 300, tags: ["hubs"] }
+  );
+  return cachedFn();
+});
+
+function toServiceDTOHubSafe(r: RowDataPacket): ServiceHubDTO {
+  return toServiceHubDTO(r);
 }
 
-export async function listClients(onlyActive = true): Promise<PublicClientDTO[]> {
-  const sql = onlyActive
-    ? "SELECT * FROM clients WHERE is_active = 1 ORDER BY sort_order ASC, id ASC"
-    : "SELECT * FROM clients ORDER BY sort_order ASC, id ASC";
-  const rows = await dbQuery<RowDataPacket[]>(sql);
-  return rows.map((r) => toClientDTO(r));
-}
+export const getServiceHubBySlug = cache(async (slug: string): Promise<ServiceHubDTO | null> => {
+  const cachedFn = unstable_cache(
+    async () => {
+      const rows = await dbQuery<RowDataPacket[]>("SELECT * FROM service_hubs WHERE slug = ? LIMIT 1", [slug]);
+      return rows[0] ? toServiceHubDTO(rows[0]) : null;
+    },
+    ["service-hub-slug", slug],
+    { revalidate: 300, tags: ["hubs"] }
+  );
+  return cachedFn();
+});
+
+export const listFaqs = cache(async (): Promise<FaqDTO[]> => {
+  const cachedFn = unstable_cache(
+    async () => {
+      const rows = await dbQuery<RowDataPacket[]>(
+        "SELECT id, question, answer, category, sort_order FROM faqs WHERE is_active = 1 ORDER BY sort_order ASC"
+      );
+      return rows.map((r) => ({
+        id: Number(r.id),
+        question: String(r.question),
+        answer: String(r.answer),
+        category: String(r.category),
+        sort_order: Number(r.sort_order),
+      }));
+    },
+    ["faqs-active"],
+    { revalidate: 300, tags: ["faqs"] }
+  );
+  return cachedFn();
+});
+
+export const listClients = cache(async (onlyActive = true): Promise<PublicClientDTO[]> => {
+  const cachedFn = unstable_cache(
+    async () => {
+      const sql = onlyActive
+        ? "SELECT * FROM clients WHERE is_active = 1 ORDER BY sort_order ASC, id ASC"
+        : "SELECT * FROM clients ORDER BY sort_order ASC, id ASC";
+      const rows = await dbQuery<RowDataPacket[]>(sql);
+      return rows.map((r) => toClientDTO(r));
+    },
+    ["clients-list", onlyActive ? "active" : "all"],
+    { revalidate: 300, tags: ["clients"] }
+  );
+  return cachedFn();
+});
 
 export async function createClient(input: {
   name: string;
@@ -279,21 +358,35 @@ export async function deleteClient(id: number): Promise<boolean> {
   return res.affectedRows > 0;
 }
 
-export async function listBlogs(includeDrafts = false): Promise<PublicBlogDTO[]> {
-  const sql = includeDrafts
-    ? "SELECT * FROM blogs ORDER BY created_at DESC, id DESC"
-    : "SELECT * FROM blogs WHERE status = 'published' ORDER BY created_at DESC, id DESC";
-  const rows = await dbQuery<RowDataPacket[]>(sql);
-  return rows.map((r) => toBlogDTO(r));
-}
+export const listBlogs = cache(async (includeDrafts = false): Promise<PublicBlogDTO[]> => {
+  const cachedFn = unstable_cache(
+    async () => {
+      const sql = includeDrafts
+        ? "SELECT * FROM blogs ORDER BY created_at DESC, id DESC"
+        : "SELECT * FROM blogs WHERE status = 'published' ORDER BY created_at DESC, id DESC";
+      const rows = await dbQuery<RowDataPacket[]>(sql);
+      return rows.map((r) => toBlogDTO(r));
+    },
+    ["blogs-list", includeDrafts ? "all" : "published"],
+    { revalidate: 300, tags: ["blogs"] }
+  );
+  return cachedFn();
+});
 
-export async function getBlogBySlug(slug: string, includeDrafts = false): Promise<PublicBlogDTO | null> {
-  const sql = includeDrafts
-    ? "SELECT * FROM blogs WHERE slug = ? LIMIT 1"
-    : "SELECT * FROM blogs WHERE slug = ? AND status = 'published' LIMIT 1";
-  const rows = await dbQuery<RowDataPacket[]>(sql, [slug]);
-  return rows[0] ? toBlogDTO(rows[0]) : null;
-}
+export const getBlogBySlug = cache(async (slug: string, includeDrafts = false): Promise<PublicBlogDTO | null> => {
+  const cachedFn = unstable_cache(
+    async () => {
+      const sql = includeDrafts
+        ? "SELECT * FROM blogs WHERE slug = ? LIMIT 1"
+        : "SELECT * FROM blogs WHERE slug = ? AND status = 'published' LIMIT 1";
+      const rows = await dbQuery<RowDataPacket[]>(sql, [slug]);
+      return rows[0] ? toBlogDTO(rows[0]) : null;
+    },
+    ["blog-slug", slug, includeDrafts ? "all" : "pub"],
+    { revalidate: 300, tags: ["blogs"] }
+  );
+  return cachedFn();
+});
 
 export async function createBlog(input: {
   title: string;
@@ -378,14 +471,21 @@ export async function deleteBlog(id: number): Promise<boolean> {
   return res.affectedRows > 0;
 }
 
-export async function getSiteSettings(): Promise<Record<string, string>> {
-  const rows = await dbQuery<RowDataPacket[]>("SELECT setting_key, setting_value FROM site_settings");
-  const out: Record<string, string> = {};
-  for (const r of rows) {
-    out[String(r.setting_key)] = String(r.setting_value ?? "");
-  }
-  return out;
-}
+export const getSiteSettings = cache(async (): Promise<Record<string, string>> => {
+  const cachedFn = unstable_cache(
+    async () => {
+      const rows = await dbQuery<RowDataPacket[]>("SELECT setting_key, setting_value FROM site_settings");
+      const out: Record<string, string> = {};
+      for (const r of rows) {
+        out[String(r.setting_key)] = String(r.setting_value ?? "");
+      }
+      return out;
+    },
+    ["site-settings-all"],
+    { revalidate: 300, tags: ["settings"] }
+  );
+  return cachedFn();
+});
 
 export async function updateSiteSettings(settings: Record<string, string>): Promise<Record<string, string>> {
   const entries = Object.entries(settings).filter(([key]) => ALLOWED_SETTING_KEYS.has(key));

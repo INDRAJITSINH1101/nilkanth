@@ -91,7 +91,7 @@ export function AdminStudio({
         </nav>
 
         <div style={{ marginTop: "auto", paddingTop: "1rem", borderTop: "1px solid rgba(255,255,255,0.12)", display: "grid", gap: "0.65rem" }}>
-          <Link href="/" target="_blank" className="admin-nav-btn" style={{ color: "#93c5fd" }}>
+          <Link prefetch={false} href="/" target="_blank" className="admin-nav-btn" style={{ color: "#93c5fd" }}>
             ↗ View Live Website
           </Link>
           <button type="button" className="admin-nav-btn" style={{ color: "#fca5a5" }} onClick={handleLogout}>

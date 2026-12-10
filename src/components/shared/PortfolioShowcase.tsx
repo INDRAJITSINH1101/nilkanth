@@ -74,7 +74,7 @@ export function PortfolioShowcase({ projects }: { projects: PublicProjectDTO[] }
       </div>
 
       <div style={{ textAlign: "center", marginTop: "3rem" }}>
-        <Link href="/portfolio" className="btn btn-blue" style={{ color: "#fff" }}>
+        <Link prefetch={false} href="/portfolio" className="btn btn-blue" style={{ color: "#fff" }}>
           Explore Complete Portfolio ({projects.length} Landmarks) →
         </Link>
       </div>

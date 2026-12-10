@@ -101,10 +101,10 @@ export function DivisionsShowcase({ hubs }: { hubs: ServiceHubDTO[] }) {
               </ul>
             </div>
             <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-              <Link href={`/services/${current.slug}`} className="btn btn-blue" style={{ color: "#fff" }}>
+              <Link prefetch={false} href={`/services/${current.slug}`} className="btn btn-blue" style={{ color: "#fff" }}>
                 Explore {current.slug} Division →
               </Link>
-              <Link href={`/contact?service=${encodeURIComponent(current.title)}`} className="btn btn-outline-dark">
+              <Link prefetch={false} href={`/contact?service=${encodeURIComponent(current.title)}`} className="btn btn-outline-dark">
                 Request Consultation
               </Link>
             </div>

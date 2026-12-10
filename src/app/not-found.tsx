@@ -9,13 +9,13 @@ export default function NotFound() {
         The page or landmark you requested may have moved. Explore our complete portfolio, 30 specialized services, or reach our Ahmedabad studio directly.
       </p>
       <div style={{ display: "flex", justifyContent: "center", gap: "1rem", flexWrap: "wrap" }}>
-        <Link href="/" className="btn btn-primary" style={{ color: "#fff" }}>
+        <Link prefetch={false} href="/" className="btn btn-primary" style={{ color: "#fff" }}>
           Back to Home
         </Link>
-        <Link href="/portfolio" className="btn btn-outline-dark">
+        <Link prefetch={false} href="/portfolio" className="btn btn-outline-dark">
           Explore Portfolio
         </Link>
-        <Link href="/contact" className="btn btn-outline-wood">
+        <Link prefetch={false} href="/contact" className="btn btn-outline-wood">
           Contact Studio
         </Link>
       </div>

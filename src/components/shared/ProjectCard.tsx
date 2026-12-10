@@ -44,7 +44,7 @@ export function ProjectCard({
           <span>{project.year}</span>
         </div>
         <h3 className="gallery-title">
-          <Link href={`/portfolio/${project.slug}`}>{project.title}</Link>
+          <Link prefetch={false} href={`/portfolio/${project.slug}`}>{project.title}</Link>
         </h3>
         <p className="gallery-desc" style={{ marginBottom: "0.85rem" }}>
           {project.description.length > 135
@@ -66,7 +66,7 @@ export function ProjectCard({
                 ▶ Video
               </button>
             ) : null}
-            <Link
+            <Link prefetch={false}
               href={`/portfolio/${project.slug}`}
               style={{
                 fontSize: "0.8rem",

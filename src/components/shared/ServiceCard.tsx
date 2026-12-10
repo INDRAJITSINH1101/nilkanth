@@ -31,7 +31,7 @@ export function ServiceCard({
       <p className="service-card-desc">
         {service.standards || service.tagline}
       </p>
-      <Link href={`/services/${service.slug}`} className="btn-service-explore">
+      <Link prefetch={false} href={`/services/${service.slug}`} className="btn-service-explore">
         Explore Discipline <span>→</span>
       </Link>
     </article>

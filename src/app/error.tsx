@@ -19,7 +19,7 @@ export default function ErrorPage({
         <button type="button" className="btn btn-primary" style={{ color: "#fff" }} onClick={() => reset()}>
           Try Again
         </button>
-        <Link href="/" className="btn btn-outline-dark">
+        <Link prefetch={false} href="/" className="btn btn-outline-dark">
           Return Home
         </Link>
       </div>

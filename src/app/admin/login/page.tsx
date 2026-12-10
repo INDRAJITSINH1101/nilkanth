@@ -138,7 +138,7 @@ function LoginFormInner() {
         </form>
 
         <div style={{ textAlign: "center", marginTop: "1.25rem" }}>
-          <Link href="/" style={{ fontSize: "0.84rem", color: "var(--text-muted)", fontWeight: 600 }}>
+          <Link prefetch={false} href="/" style={{ fontSize: "0.84rem", color: "var(--text-muted)", fontWeight: 600 }}>
             ← Return to Public Website
           </Link>
         </div>

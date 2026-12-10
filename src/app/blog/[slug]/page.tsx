@@ -43,7 +43,7 @@ export default async function BlogDetailPage({
       <section className="section-padding-sm bg-canvas" style={{ borderBottom: "1px solid var(--border-light)" }}>
         <div className="container" style={{ maxWidth: "880px" }}>
           <div style={{ marginBottom: "1rem", fontSize: "0.86rem", color: "var(--text-muted)" }}>
-            <Link href="/blog">← Back to Insights</Link>
+            <Link prefetch={false} href="/blog">← Back to Insights</Link>
           </div>
           <span className="section-tag">{blog.category} • {blog.read_time}</span>
           <h1 className="section-title" style={{ fontSize: "clamp(1.85rem, 3.6vw, 2.75rem)" }}>
@@ -101,7 +101,7 @@ export default async function BlogDetailPage({
                 Consult our principal architects on GDCR, Vastu, or turnkey budgeting.
               </span>
             </div>
-            <Link href="/contact" className="btn btn-primary" style={{ color: "#fff" }}>
+            <Link prefetch={false} href="/contact" className="btn btn-primary" style={{ color: "#fff" }}>
               Schedule Consultation →
             </Link>
           </div>

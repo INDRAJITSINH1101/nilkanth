@@ -52,8 +52,8 @@ export default async function ProjectCaseStudyPage({
       <section className="section-padding-sm bg-dark">
         <div className="container">
           <div style={{ marginBottom: "0.75rem", fontSize: "0.86rem", color: "#cbd5e1" }}>
-            <Link href="/portfolio">Portfolio</Link> /{" "}
-            <Link href={`/portfolio?category=${project.category}`}>{project.category_name}</Link> /{" "}
+            <Link prefetch={false} href="/portfolio">Portfolio</Link> /{" "}
+            <Link prefetch={false} href={`/portfolio?category=${project.category}`}>{project.category_name}</Link> /{" "}
             <span style={{ color: "#fbbf24" }}>{project.title}</span>
           </div>
           <h1 className="section-title" style={{ color: "#fff" }}>{project.title}</h1>
@@ -187,7 +187,7 @@ export default async function ProjectCaseStudyPage({
                 </blockquote>
               ) : null}
 
-              <Link href={`/contact?service=${encodeURIComponent(project.category_name)}`} className="btn btn-primary" style={{ color: "#fff" }}>
+              <Link prefetch={false} href={`/contact?service=${encodeURIComponent(project.category_name)}`} className="btn btn-primary" style={{ color: "#fff" }}>
                 Discuss a Similar Project →
               </Link>
             </div>

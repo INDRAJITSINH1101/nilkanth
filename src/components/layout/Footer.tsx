@@ -49,22 +49,22 @@ export function Footer({
           <div className="footer-col">
             <h4>Divisions</h4>
             <ul className="footer-links">
-              <li><Link href="/services/architecture">Architecture Division</Link></li>
-              <li><Link href="/services/construction">Turnkey Construction</Link></li>
-              <li><Link href="/services/consultancy">Consultancy &amp; PMC</Link></li>
-              <li><Link href="/services/interior">Luxury Interiors</Link></li>
-              <li><Link href="/services">All 30 Disciplines</Link></li>
+              <li><Link prefetch={false} href="/services/architecture">Architecture Division</Link></li>
+              <li><Link prefetch={false} href="/services/construction">Turnkey Construction</Link></li>
+              <li><Link prefetch={false} href="/services/consultancy">Consultancy &amp; PMC</Link></li>
+              <li><Link prefetch={false} href="/services/interior">Luxury Interiors</Link></li>
+              <li><Link prefetch={false} href="/services">All 30 Disciplines</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
             <h4>Quick Links</h4>
             <ul className="footer-links">
-              <li><Link href="/">Home</Link></li>
-              <li><Link href="/about">About Firm (Est. 1972)</Link></li>
-              <li><Link href="/portfolio">Portfolio Showcase</Link></li>
-              <li><Link href="/blog">Architectural Insights</Link></li>
-              <li><Link href="/contact">Book Consultation</Link></li>
+              <li><Link prefetch={false} href="/">Home</Link></li>
+              <li><Link prefetch={false} href="/about">About Firm (Est. 1972)</Link></li>
+              <li><Link prefetch={false} href="/portfolio">Portfolio Showcase</Link></li>
+              <li><Link prefetch={false} href="/blog">Architectural Insights</Link></li>
+              <li><Link prefetch={false} href="/contact">Book Consultation</Link></li>
             </ul>
           </div>
 
@@ -85,8 +85,8 @@ export function Footer({
             © {new Date().getFullYear()} Nilkanth Architects &amp; Construction And Consultancy. All Rights Reserved.
           </span>
           <div style={{ display: "flex", gap: "1.25rem" }}>
-            <Link href="/sitemap.xml">Sitemap</Link>
-            <Link href="/admin/login">Studio Portal</Link>
+            <Link prefetch={false} href="/sitemap.xml">Sitemap</Link>
+            <Link prefetch={false} href="/admin/login">Studio Portal</Link>
           </div>
         </div>
       </div>

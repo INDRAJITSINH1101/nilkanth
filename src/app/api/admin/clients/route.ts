@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { recordAuditLog } from "@/lib/audit";
 import { createAdminHandler } from "@/lib/api-handler";
 import { clientInputSchema } from "@/lib/validation";
@@ -39,6 +39,7 @@ export const POST = createAdminHandler({
       ipAddress: ip,
       userAgent,
     });
+    revalidateTag("clients");
     revalidatePath("/");
     revalidatePath("/about");
     return NextResponse.json({ success: true, id: client.id, client }, { status: 201 });
@@ -72,6 +73,7 @@ export const PUT = createAdminHandler({
       ipAddress: ip,
       userAgent,
     });
+    revalidateTag("clients");
     revalidatePath("/");
     revalidatePath("/about");
     return NextResponse.json({ success: true, id: client.id, client });
@@ -100,6 +102,7 @@ export const DELETE = createAdminHandler({
       ipAddress: ip,
       userAgent,
     });
+    revalidateTag("clients");
     revalidatePath("/");
     revalidatePath("/about");
     return NextResponse.json({ success: true });
