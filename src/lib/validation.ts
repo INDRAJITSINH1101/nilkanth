@@ -45,6 +45,7 @@ export const contactSchema = z.object({
   service_interest: z.string().trim().min(2).max(150).default("General Consultation"),
   project_location: z.string().trim().max(180).optional().or(z.literal("")),
   message: z.string().trim().min(5, "Please describe your project requirements").max(3000),
+  website: z.string().max(200).optional().or(z.literal("")),
 });
 
 export const loginSchema = z.object({

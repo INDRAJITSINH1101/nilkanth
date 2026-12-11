@@ -116,7 +116,19 @@ async function main() {
   // 3. Public Projects API & SQLi Defense
   const projAll = await timedFetch(`${BASE_URL}/api/projects`);
   const projAllJson = await projAll.res.json();
-  record("GET /api/projects returns 33 projects", projAll.res.status === 200 && projAllJson.projects?.length === 33, `count=${projAllJson.projects?.length}`);
+  record(
+    "GET /api/projects bounded default (<= 24) & total=33",
+    projAll.res.status === 200 && Array.isArray(projAllJson.projects) && projAllJson.projects.length <= 24 && projAllJson.total === 33,
+    `count=${projAllJson.projects?.length}, total=${projAllJson.total}`
+  );
+
+  const projCap = await timedFetch(`${BASE_URL}/api/projects?limit=100000`);
+  const projCapJson = await projCap.res.json();
+  record(
+    "GET /api/projects?limit=100000 capped <= 100",
+    projCap.res.status === 200 && Array.isArray(projCapJson.projects) && projCapJson.projects.length <= 100,
+    `count=${projCapJson.projects?.length}`
+  );
 
   const sqli = await timedFetch(`${BASE_URL}/api/projects?search=${encodeURIComponent("' OR 1=1 --")}`);
   const sqliJson = await sqli.res.json();
@@ -220,8 +232,12 @@ async function main() {
   const validUploadJson = await validUpload.res.json();
   record("Valid PNG magic-byte upload succeeds 201", validUpload.res.status === 201 && String(validUploadJson.url || "").startsWith("/uploads/"), validUploadJson.url);
 
-  // Cleanup uploaded test PNG
+  // Verify uploaded PNG is served in production without server restart
   if (validUploadJson.url) {
+    const served = await timedFetch(`${BASE_URL}${validUploadJson.url}`);
+    const ct = served.res.headers.get("content-type") || "";
+    record("Uploaded PNG served via /uploads/* (200, image/png)", served.res.status === 200 && ct.includes("image/png"), `status=${served.res.status}, ct=${ct}`);
+
     const uploadedPath = path.join(rootDir, "public", validUploadJson.url.slice(1));
     if (fs.existsSync(uploadedPath)) fs.rmSync(uploadedPath, { force: true });
   }
@@ -252,7 +268,7 @@ async function main() {
 
   // 7. Rate Limit Verification on /api/admin/login
   let hit429 = false;
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 12; i++) {
     const r = await timedFetch(`${BASE_URL}/api/admin/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -264,6 +280,24 @@ async function main() {
     }
   }
   record("Login brute-force triggers 429 rate limit", hit429);
+
+  // X-Forwarded-For spoofing cannot bypass per-username login rate limit
+  let xffHit429 = false;
+  for (let i = 0; i < 15; i++) {
+    const r = await timedFetch(`${BASE_URL}/api/admin/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": `203.0.113.${i + 1}`,
+      },
+      body: JSON.stringify({ username: "admin", password: "wrongpassword123" }),
+    });
+    if (r.res.status === 429) {
+      xffHit429 = true;
+      break;
+    }
+  }
+  record("Rotating X-Forwarded-For still triggers 429 for admin", xffHit429);
 
   // 8. Static Bundle Zero-Secret Check
   const staticDir = path.join(rootDir, ".next", "static");

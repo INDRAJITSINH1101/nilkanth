@@ -26,6 +26,7 @@ export function ContactForm() {
   const [serviceInterest, setServiceInterest] = useState(initialService);
   const [projectLocation, setProjectLocation] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
   const [clientError, setClientError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -82,6 +83,7 @@ export function ContactForm() {
       service_interest: parsed.data.service_interest,
       project_location: parsed.data.project_location || "",
       message: parsed.data.message,
+      website,
     });
   }
 
@@ -94,6 +96,19 @@ export function ContactForm() {
 
       {successMsg ? <div className="form-message success">{successMsg}</div> : null}
       {clientError ? <div className="form-message error">{clientError}</div> : null}
+
+      <div style={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden" }} aria-hidden="true">
+        <label htmlFor="c-website">Website</label>
+        <input
+          id="c-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
 
       <div className="form-group">
         <label className="form-label" htmlFor="c-name">Full Name *</label>

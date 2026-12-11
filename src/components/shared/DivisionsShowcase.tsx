@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { ServiceHubDTO } from "@/lib/dto";
@@ -44,12 +45,13 @@ export function DivisionsShowcase({ hubs }: { hubs: ServiceHubDTO[] }) {
         <div className="spotlight-grid">
           <div className="spotlight-media-col">
             <div className="spotlight-media-frame">
-              <img
+              <Image
                 src={current.hero_image}
                 alt={current.title}
                 className="spotlight-img"
-                loading="lazy"
-                decoding="async"
+                width={800}
+                height={600}
+                sizes="(max-width: 900px) 100vw, 50vw"
               />
               <div className="spotlight-badge-overlay">
                 <span className="badge-corp">{current.badge}</span>

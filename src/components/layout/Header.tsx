@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -79,7 +80,7 @@ export function Header({
       <header className="site-header">
         <div className="container site-navbar">
           <Link prefetch={false} href="/" className="brand-logo-wrap" aria-label="Nilkanth Architects Home">
-            <img src="/images/logo-official.png" alt="Nilkanth Architects Logo" className="brand-logo-img" />
+            <Image src="/images/logo-official.png" alt="Nilkanth Architects Logo" className="brand-logo-img" width={140} height={44} priority />
             <div>
               <div className="brand-title" style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.18rem", color: "var(--color-blue)", lineHeight: 1.1 }}>
                 NILKANTH

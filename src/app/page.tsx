@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ClientLogos } from "@/components/shared/ClientLogos";
 import { DivisionsShowcase } from "@/components/shared/DivisionsShowcase";
@@ -14,7 +15,7 @@ import {
   listServices,
 } from "@/server/services/catalog.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 const TRUST_FOUNDATIONS = [
   { num: "01", title: "54+ Years Heritage", desc: "Established in 1972 with multi-generational architectural authority in Ahmedabad & Gujarat." },
@@ -33,14 +34,31 @@ const GEO_NODES = [
 ];
 
 export default async function HomePage() {
-  const [settings, { projects }, services, hubs, clients, faqs] = await Promise.all([
-    getSiteSettings(),
-    listProjects(),
-    listServices(),
-    listServiceHubs(),
-    listClients(true),
-    listFaqs(),
-  ]);
+  let settings: Awaited<ReturnType<typeof getSiteSettings>> = {};
+  let projects: Awaited<ReturnType<typeof listProjects>>["projects"] = [];
+  let services: Awaited<ReturnType<typeof listServices>> = [];
+  let hubs: Awaited<ReturnType<typeof listServiceHubs>> = [];
+  let clients: Awaited<ReturnType<typeof listClients>> = [];
+  let faqs: Awaited<ReturnType<typeof listFaqs>> = [];
+
+  try {
+    const [s, projRes, svcs, hubRows, clientRows, faqRows] = await Promise.all([
+      getSiteSettings(),
+      listProjects(),
+      listServices(),
+      listServiceHubs(),
+      listClients(true),
+      listFaqs(),
+    ]);
+    settings = s;
+    projects = projRes.projects;
+    services = svcs;
+    hubs = hubRows;
+    clients = clientRows;
+    faqs = faqRows;
+  } catch {
+    // Allow static prerender during DB-less CI builds; ISR revalidates at runtime
+  }
 
   const featuredProjects = projects.filter((p) => p.is_featured);
   const showcaseProjects = (featuredProjects.length > 0 ? featuredProjects : projects)
@@ -117,12 +135,13 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="spotlight-img-box">
-              <img
+              <Image
                 src="/images/gallery/654628309.jpg"
                 alt="Nilkanth Architects Landmark Exterior"
                 className="spotlight-photo"
-                loading="lazy"
-                decoding="async"
+                width={800}
+                height={600}
+                sizes="(max-width: 900px) 100vw, 50vw"
               />
               <div className="spotlight-pill">54+ Years of Trust</div>
             </div>
@@ -186,12 +205,13 @@ export default async function HomePage() {
         <div className="container">
           <div className="spotlight-atelier-grid">
             <div className="spotlight-img-box">
-              <img
+              <Image
                 src="/images/resource/interior.jpg"
                 alt="Luxury Bespoke Interior Architecture"
                 className="spotlight-photo"
-                loading="lazy"
-                decoding="async"
+                width={800}
+                height={600}
+                sizes="(max-width: 900px) 100vw, 50vw"
               />
             </div>
             <div>

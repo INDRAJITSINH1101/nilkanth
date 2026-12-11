@@ -1,10 +1,20 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sanitizeBlogHtml } from "@/lib/sanitize";
-import { getBlogBySlug } from "@/server/services/catalog.service";
+import { getBlogBySlug, listBlogs } from "@/server/services/catalog.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  try {
+    const blogs = await listBlogs(false);
+    return blogs.map((b) => ({ slug: b.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -12,19 +22,23 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const blog = await getBlogBySlug(slug, false);
-  if (!blog) return { title: "Article Not Found" };
-  return {
-    title: blog.title,
-    description: blog.excerpt,
-    openGraph: {
-      type: "article",
+  try {
+    const blog = await getBlogBySlug(slug, false);
+    if (!blog) return { title: "Article Not Found" };
+    return {
       title: blog.title,
       description: blog.excerpt,
-      images: [{ url: blog.cover_image }],
-    },
-    alternates: { canonical: `/blog/${blog.slug}` },
-  };
+      openGraph: {
+        type: "article",
+        title: blog.title,
+        description: blog.excerpt,
+        images: [{ url: blog.cover_image }],
+      },
+      alternates: { canonical: `/blog/${blog.slug}` },
+    };
+  } catch {
+    return { title: "Article Not Found" };
+  }
 }
 
 export default async function BlogDetailPage({
@@ -33,7 +47,12 @@ export default async function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const blog = await getBlogBySlug(slug, false);
+  let blog: Awaited<ReturnType<typeof getBlogBySlug>> = null;
+  try {
+    blog = await getBlogBySlug(slug, false);
+  } catch {
+    notFound();
+  }
   if (!blog) notFound();
 
   const safeHtml = sanitizeBlogHtml(blog.content);
@@ -57,11 +76,15 @@ export default async function BlogDetailPage({
 
       <article className="section-padding bg-white">
         <div className="container" style={{ maxWidth: "880px" }}>
-          <img
+          <Image
             src={blog.cover_image}
             alt={blog.title}
+            width={1200}
+            height={680}
+            sizes="(max-width: 900px) 100vw, 880px"
             style={{
               width: "100%",
+              height: "auto",
               maxHeight: "460px",
               objectFit: "cover",
               borderRadius: "16px",

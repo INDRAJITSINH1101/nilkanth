@@ -1,9 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
-import { safeErrorResponse } from "@/lib/security";
+import { checkRateLimit, getClientIp, safeErrorResponse } from "@/lib/security";
 import { getProjectBySlug, listProjects } from "@/server/services/catalog.service";
+
+const CATEGORIES = new Set(["architecture", "construction", "interior", "commercial", "consultancy"]);
+
+function clampInt(raw: string | null, fallback: number, min: number, max: number): number {
+  const n = Number(raw);
+  if (!raw || !Number.isInteger(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
 
 export async function GET(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const rate = checkRateLimit(`public:${ip}`, 120, 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { success: false, error: "Too many requests" },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
+    }
+
     const sp = req.nextUrl.searchParams;
     const slug = sp.get("slug");
     if (slug) {
@@ -14,18 +31,20 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: true, project });
     }
 
-    const category = sp.get("category") || undefined;
-    const search = sp.get("search") || undefined;
+    const rawCategory = sp.get("category");
+    const category = rawCategory && CATEGORIES.has(rawCategory) ? rawCategory : undefined;
+    const search = (sp.get("search") || "").trim().slice(0, 64) || undefined;
     const featuredOnly = sp.get("featured") === "1" || sp.get("featured") === "true";
-    const page = sp.get("page") ? Number(sp.get("page")) : undefined;
-    const limit = sp.get("limit") ? Number(sp.get("limit")) : undefined;
+    const page = clampInt(sp.get("page"), 1, 1, 1000);
+    const limit = clampInt(sp.get("limit"), 24, 1, 100);
 
     const result = await listProjects({ category, search, featuredOnly, page, limit });
     return NextResponse.json({
       success: true,
       projects: result.projects,
       total: result.total,
-      page: page || 1,
+      page,
+      limit,
     });
   } catch (error) {
     return safeErrorResponse(error, "Failed to load portfolio projects.");

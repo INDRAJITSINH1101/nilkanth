@@ -4,7 +4,7 @@ import { ClientLogos } from "@/components/shared/ClientLogos";
 import { StatsShowcase } from "@/components/shared/StatsShowcase";
 import { getSiteSettings, listClients } from "@/server/services/catalog.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "About Our Firm (Est. 1972)",
@@ -14,7 +14,13 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const [settings, clients] = await Promise.all([getSiteSettings(), listClients(true)]);
+  let settings: Awaited<ReturnType<typeof getSiteSettings>> = {};
+  let clients: Awaited<ReturnType<typeof listClients>> = [];
+  try {
+    [settings, clients] = await Promise.all([getSiteSettings(), listClients(true)]);
+  } catch {
+    // DB-less CI build fallback
+  }
 
   return (
     <>

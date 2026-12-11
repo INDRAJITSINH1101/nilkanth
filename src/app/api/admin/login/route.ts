@@ -21,11 +21,14 @@ export async function POST(req: NextRequest) {
     if (parsed.errorResponse) return parsed.errorResponse;
 
     const { username, password } = parsed.data!;
-    const rate = checkRateLimit(`login:${ip}:${username.toLowerCase()}`, 8, 15 * 60 * 1000);
-    if (!rate.allowed) {
+    const windowMs = 15 * 60 * 1000;
+    const ipRate = checkRateLimit(`login:ip:${ip}`, 30, windowMs);
+    const userRate = checkRateLimit(`login:user:${username.toLowerCase()}`, 10, windowMs);
+    if (!ipRate.allowed || !userRate.allowed) {
+      const retryAfterSec = Math.max(ipRate.retryAfterSec, userRate.retryAfterSec);
       return NextResponse.json(
         { success: false, error: "Too many login attempts. Please try again later." },
-        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+        { status: 429, headers: { "Retry-After": String(retryAfterSec) } }
       );
     }
 

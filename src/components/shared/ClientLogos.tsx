@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { PublicClientDTO } from "@/lib/dto";
 
 export function ClientLogos({ clients }: { clients: PublicClientDTO[] }) {
@@ -34,12 +35,12 @@ export function ClientLogos({ clients }: { clients: PublicClientDTO[] }) {
                   minHeight: "124px",
                 }}
               >
-                <img
+                <Image
                   src={c.logo_url}
                   alt={c.name}
-                  loading="lazy"
-                  decoding="async"
-                  style={{ maxHeight: "56px", maxWidth: "140px", objectFit: "contain" }}
+                  width={140}
+                  height={56}
+                  style={{ maxHeight: "56px", maxWidth: "140px", width: "auto", height: "auto", objectFit: "contain" }}
                 />
                 <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)", textAlign: "center" }}>
                   {c.name}

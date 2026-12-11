@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import type { PublicProjectDTO } from "@/lib/dto";
 
@@ -27,12 +28,13 @@ export function ProjectCard({
         }}
         aria-label={onQuickInspect ? `Quick preview ${project.title}` : undefined}
       >
-        <img
+        <Image
           src={project.image_url}
           alt={`${project.title} — ${project.location}`}
           className="gallery-thumb"
-          loading="lazy"
-          decoding="async"
+          width={640}
+          height={420}
+          sizes="(max-width: 768px) 100vw, 33vw"
         />
         <div className="gallery-overlay">
           <span className="gallery-zoom-icon" aria-hidden="true">

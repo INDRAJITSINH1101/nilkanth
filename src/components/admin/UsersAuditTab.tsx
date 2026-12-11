@@ -7,7 +7,7 @@ import {
   useAdminMutation,
   useAdminUsers,
 } from "@/hooks/admin/useAdminQueries";
-import { Modal, PaginationBar, SelectDropdown, StatusBadge, useToast } from "@/components/ui/Primitives";
+import { Modal, PaginationBar, PasswordInput, SelectDropdown, StatusBadge, useToast } from "@/components/ui/Primitives";
 
 export function UsersAuditTab({ currentUserId }: { currentUserId: number }) {
   const { notify } = useToast();
@@ -211,7 +211,15 @@ export function UsersAuditTab({ currentUserId }: { currentUserId: number }) {
           </div>
           <div>
             <label className="form-label" htmlFor="u-pass">Password (min 10 chars) *</label>
-            <input id="u-pass" type="password" className="form-control" minLength={10} required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput
+              id="u-pass"
+              minLength={10}
+              required
+              autoComplete="new-password"
+              placeholder="Minimum 10 characters"
+              value={password}
+              onChange={setPassword}
+            />
           </div>
           <div>
             <label className="form-label" htmlFor="u-role">Role *</label>

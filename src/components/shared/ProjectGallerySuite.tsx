@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useState } from "react";
 
 const LightboxModal = dynamic(
@@ -47,10 +48,12 @@ export function ProjectGallerySuite({
           boxShadow: "var(--shadow-lg)",
         }}
       >
-        <img
+        <Image
           src={activeSrc}
           alt={`${title} view ${selectedIdx + 1}`}
-          style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+          fill
+          sizes="(max-width: 900px) 100vw, 900px"
+          style={{ objectFit: "contain", display: "block" }}
         />
         <span
           style={{
@@ -97,11 +100,12 @@ export function ProjectGallerySuite({
                 background: "#0b0f19",
               }}
             >
-              <img
+              <Image
                 src={src}
                 alt={`${title} thumbnail ${i + 1}`}
-                loading="lazy"
-                decoding="async"
+                width={180}
+                height={135}
+                sizes="120px"
                 style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
               />
             </button>

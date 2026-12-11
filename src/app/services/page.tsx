@@ -4,7 +4,7 @@ import { DivisionsShowcase } from "@/components/shared/DivisionsShowcase";
 import { ServiceCard } from "@/components/shared/ServiceCard";
 import { listServiceHubs, listServices } from "@/server/services/catalog.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "30 Specialized Architecture, Construction & Consultancy Services",
@@ -14,7 +14,13 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesIndexPage() {
-  const [services, hubs] = await Promise.all([listServices(), listServiceHubs()]);
+  let services: Awaited<ReturnType<typeof listServices>> = [];
+  let hubs: Awaited<ReturnType<typeof listServiceHubs>> = [];
+  try {
+    [services, hubs] = await Promise.all([listServices(), listServiceHubs()]);
+  } catch {
+    // DB-less CI build fallback
+  }
 
   return (
     <>

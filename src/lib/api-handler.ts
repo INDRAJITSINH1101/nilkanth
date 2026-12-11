@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { ZodType, ZodTypeDef } from "zod";
+import type { ZodType } from "zod";
 import { getSessionUser, hasAllowedRole, type SessionPayload } from "@/lib/auth";
 import type { AdminRole } from "@/lib/dto";
 import { getClientIp, safeErrorResponse, verifySameOrigin } from "@/lib/security";
@@ -16,7 +16,7 @@ export interface AdminHandlerContext<TBody = unknown> {
 
 export async function parseJsonBodySafely<T>(
   req: NextRequest,
-  schema?: ZodType<T, ZodTypeDef, unknown>
+  schema?: ZodType<T>
 ): Promise<{ data?: T; errorResponse?: NextResponse }> {
   const ct = req.headers.get("content-type") || "";
   if (!ct.toLowerCase().includes("application/json")) {
@@ -76,7 +76,7 @@ export async function parseJsonBodySafely<T>(
 
 export function createAdminHandler<TBody = unknown>(options: {
   roles?: AdminRole[];
-  schema?: ZodType<TBody, ZodTypeDef, unknown>;
+  schema?: ZodType<TBody>;
   handler: (ctx: AdminHandlerContext<TBody>) => Promise<NextResponse>;
 }) {
   return async (req: NextRequest): Promise<NextResponse> => {

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -66,7 +67,7 @@ export function AdminStudio({
 
       <aside className={`admin-sidebar ${sidebarOpen ? "open" : ""}`} aria-label="Admin Navigation">
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", padding: "0.35rem 0.5rem 1.25rem", borderBottom: "1px solid rgba(255,255,255,0.12)", marginBottom: "1rem" }}>
-          <img src="/images/logo-official.png" alt="Nilkanth" style={{ height: 38, background: "#fff", borderRadius: 6, padding: 3 }} />
+          <Image src="/images/logo-official.png" alt="Nilkanth" width={110} height={38} style={{ height: 38, width: "auto", background: "#fff", borderRadius: 6, padding: 3 }} />
           <div>
             <strong style={{ display: "block", fontSize: "1rem" }}>Nilkanth Studio</strong>
             <span style={{ fontSize: "0.7rem", color: "#fbbf24", letterSpacing: "0.08em" }}>ADMIN PORTAL</span>

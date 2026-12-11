@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ContactForm } from "@/components/shared/ContactForm";
 import { getSiteSettings } from "@/server/services/catalog.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contact Studio — Ridham Plaza, Ahmedabad",
@@ -13,7 +13,12 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const settings = await getSiteSettings();
+  let settings: Awaited<ReturnType<typeof getSiteSettings>> = {};
+  try {
+    settings = await getSiteSettings();
+  } catch {
+    // DB-less CI build fallback
+  }
   const phone = settings.contact_phone || "+91 7984221915";
   const phoneRaw = settings.contact_phone_raw || "+917984221915";
   const email = settings.contact_email || "info@nilkantharchitect.in";

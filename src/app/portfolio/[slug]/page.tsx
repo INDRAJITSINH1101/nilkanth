@@ -3,9 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProjectCard } from "@/components/shared/ProjectCard";
 import { ProjectGallerySuite } from "@/components/shared/ProjectGallerySuite";
-import { getProjectBySlug, getRelatedProjects } from "@/server/services/catalog.service";
+import { getProjectBySlug, getRelatedProjects, listProjects } from "@/server/services/catalog.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  try {
+    const { projects } = await listProjects();
+    return projects.map((p) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -13,18 +22,22 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
-  if (!project) return { title: "Project Not Found" };
-  return {
-    title: `${project.title} — ${project.location}`,
-    description: project.description.slice(0, 160),
-    openGraph: {
-      title: project.title,
+  try {
+    const project = await getProjectBySlug(slug);
+    if (!project) return { title: "Project Not Found" };
+    return {
+      title: `${project.title} — ${project.location}`,
       description: project.description.slice(0, 160),
-      images: [{ url: project.image_url }],
-    },
-    alternates: { canonical: `/portfolio/${project.slug}` },
-  };
+      openGraph: {
+        title: project.title,
+        description: project.description.slice(0, 160),
+        images: [{ url: project.image_url }],
+      },
+      alternates: { canonical: `/portfolio/${project.slug}` },
+    };
+  } catch {
+    return { title: "Project Not Found" };
+  }
 }
 
 export default async function ProjectCaseStudyPage({
@@ -33,10 +46,20 @@ export default async function ProjectCaseStudyPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  let project: Awaited<ReturnType<typeof getProjectBySlug>> = null;
+  try {
+    project = await getProjectBySlug(slug);
+  } catch {
+    notFound();
+  }
   if (!project) notFound();
 
-  const related = await getRelatedProjects(project.category, project.id, 3);
+  let related: Awaited<ReturnType<typeof getRelatedProjects>> = [];
+  try {
+    related = await getRelatedProjects(project.category, project.id, 3);
+  } catch {
+    // DB-less CI build fallback
+  }
 
   const specs = [
     { label: "Category", value: project.category_name },

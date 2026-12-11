@@ -12,12 +12,40 @@ function getRateMap(): Map<string, number[]> {
   return globalRateStore.__nilkanthRateMap;
 }
 
+const TRUSTED_PROXY_HOPS = 1; // number of reverse proxies in front of the app (nginx/Vercel/etc.)
+const MAX_BUCKETS = 10_000;
+const SWEEP_EVERY_MS = 60_000;
+const STALE_AFTER_MS = 30 * 60 * 1000;
+const sweepState = globalThis as unknown as { __nilkanthLastSweep?: number };
+
+function sweepRateMap(map: Map<string, number[]>, now: number) {
+  if (now - (sweepState.__nilkanthLastSweep ?? 0) < SWEEP_EVERY_MS) return;
+  sweepState.__nilkanthLastSweep = now;
+  for (const [key, ts] of map) {
+    if (ts.length === 0 || ts[ts.length - 1] < now - STALE_AFTER_MS) map.delete(key);
+  }
+  if (map.size > MAX_BUCKETS) {
+    let toDrop = map.size - MAX_BUCKETS;
+    for (const key of map.keys()) {
+      map.delete(key);
+      if (--toDrop <= 0) break;
+    }
+  }
+}
+
 export function getClientIp(req: NextRequest): string {
-  const xff = req.headers.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0].trim().slice(0, 64);
+  // Set by the trusted proxy (nginx: proxy_set_header X-Real-IP $remote_addr)
   const realIp = req.headers.get("x-real-ip");
   if (realIp) return realIp.trim().slice(0, 64);
-  return "127.0.0.1";
+
+  // Use the entry added by OUR proxy (counted from the right), never the first (client-controlled) one
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) {
+    const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
+    const ip = parts[Math.max(0, parts.length - TRUSTED_PROXY_HOPS)];
+    if (ip) return ip.slice(0, 64);
+  }
+  return "unknown";
 }
 
 export function checkRateLimit(
@@ -27,6 +55,7 @@ export function checkRateLimit(
 ): { allowed: boolean; retryAfterSec: number } {
   const now = Date.now();
   const map = getRateMap();
+  sweepRateMap(map, now);
   const cutoff = now - windowMs;
   const timestamps = (map.get(bucketKey) || []).filter((t) => t > cutoff);
 

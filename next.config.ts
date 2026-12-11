@@ -32,7 +32,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    unoptimized: true,
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
   serverExternalPackages: ["isomorphic-dompurify", "jsdom", "mysql2", "bcryptjs"],
   experimental: {
@@ -41,6 +41,11 @@ const nextConfig: NextConfig = {
       dynamic: 300,
       static: 300,
     },
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/uploads/:name", destination: "/api/files/:name" }],
+    };
   },
   async headers() {
     return [

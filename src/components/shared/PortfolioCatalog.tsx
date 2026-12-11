@@ -37,9 +37,9 @@ export function PortfolioCatalog({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [category, setCategory] = useState(initialCategory);
-  const [searchInput, setSearchInput] = useState(initialSearch);
-  const [activeSearch, setActiveSearch] = useState(initialSearch);
+  const [category, setCategory] = useState(() => searchParams.get("category") || initialCategory);
+  const [searchInput, setSearchInput] = useState(() => searchParams.get("search") || initialSearch);
+  const [activeSearch, setActiveSearch] = useState(() => searchParams.get("search") || initialSearch);
   const [lightboxSlides, setLightboxSlides] = useState<{ src: string; title: string; subtitle?: string }[]>([]);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [videoProject, setVideoProject] = useState<PublicProjectDTO | null>(null);

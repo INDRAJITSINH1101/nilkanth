@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { safeErrorResponse } from "@/lib/security";
+import { checkRateLimit, getClientIp, safeErrorResponse } from "@/lib/security";
 import { getServiceBySlug, listServiceHubs, listServices } from "@/server/services/catalog.service";
 
 export async function GET(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const rate = checkRateLimit(`public:${ip}`, 120, 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { success: false, error: "Too many requests" },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
+    }
+
     const sp = req.nextUrl.searchParams;
     const slug = sp.get("slug");
     if (slug) {

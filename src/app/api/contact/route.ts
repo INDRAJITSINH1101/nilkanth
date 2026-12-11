@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseJsonBodySafely } from "@/lib/api-handler";
-import { checkRateLimit, getClientIp, safeErrorResponse } from "@/lib/security";
+import { checkRateLimit, getClientIp, safeErrorResponse, verifySameOrigin } from "@/lib/security";
 import { contactSchema } from "@/lib/validation";
 import { createInquiry } from "@/server/services/admin.service";
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifySameOrigin(req)) {
+      return NextResponse.json({ success: false, error: "Cross-origin request blocked" }, { status: 403 });
+    }
+
     const ip = getClientIp(req);
     const rate = checkRateLimit(`contact:${ip}`, 8, 5 * 60 * 1000);
     if (!rate.allowed) {
@@ -24,6 +28,18 @@ export async function POST(req: NextRequest) {
     if (parsed.errorResponse) return parsed.errorResponse;
 
     const data = parsed.data!;
+    if (data.website && data.website.trim().length > 0) {
+      return NextResponse.json(
+        {
+          success: true,
+          status: "success",
+          id: 0,
+          message: "Thank you. Our architectural team has received your inquiry and will connect shortly.",
+        },
+        { status: 201 }
+      );
+    }
+
     const id = await createInquiry({
       full_name: data.full_name,
       phone: data.phone,

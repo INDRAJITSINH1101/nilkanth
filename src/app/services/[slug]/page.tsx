@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProjectCard } from "@/components/shared/ProjectCard";
@@ -7,10 +8,23 @@ import {
   getServiceBySlug,
   getServiceHubBySlug,
   listProjects,
+  listServiceHubs,
   listServices,
 } from "@/server/services/catalog.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  try {
+    const [hubs, services] = await Promise.all([listServiceHubs(), listServices()]);
+    return [
+      ...hubs.map((h) => ({ slug: h.slug })),
+      ...services.map((s) => ({ slug: s.slug })),
+    ];
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -18,21 +32,25 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const hub = await getServiceHubBySlug(slug);
-  if (hub) {
-    return {
-      title: hub.title,
-      description: hub.subtitle,
-      alternates: { canonical: `/services/${hub.slug}` },
-    };
-  }
-  const svc = await getServiceBySlug(slug);
-  if (svc) {
-    return {
-      title: svc.name,
-      description: svc.tagline || svc.standards || svc.description.slice(0, 155),
-      alternates: { canonical: `/services/${svc.slug}` },
-    };
+  try {
+    const hub = await getServiceHubBySlug(slug);
+    if (hub) {
+      return {
+        title: hub.title,
+        description: hub.subtitle,
+        alternates: { canonical: `/services/${hub.slug}` },
+      };
+    }
+    const svc = await getServiceBySlug(slug);
+    if (svc) {
+      return {
+        title: svc.name,
+        description: svc.tagline || svc.standards || svc.description.slice(0, 155),
+        alternates: { canonical: `/services/${svc.slug}` },
+      };
+    }
+  } catch {
+    // DB-less CI build fallback
   }
   return { title: "Service Not Found" };
 }
@@ -45,13 +63,26 @@ export default async function ServiceOrHubPage({
   const { slug } = await params;
 
   // 1. Check if slug is one of the 4 Division Hubs (architecture, construction, consultancy, interior)
-  const hub = await getServiceHubBySlug(slug);
+  let hub: Awaited<ReturnType<typeof getServiceHubBySlug>> = null;
+  try {
+    hub = await getServiceHubBySlug(slug);
+  } catch {
+    notFound();
+  }
   if (hub) {
     const divisionKey = slug === "interior" ? "architecture" : slug;
-    const [divServices, { projects }] = await Promise.all([
-      listServices(divisionKey),
-      listProjects({ category: slug === "interior" ? "interior" : divisionKey, limit: 6 }),
-    ]);
+    let divServices: Awaited<ReturnType<typeof listServices>> = [];
+    let projects: Awaited<ReturnType<typeof listProjects>>["projects"] = [];
+    try {
+      const [svcs, projRes] = await Promise.all([
+        listServices(divisionKey),
+        listProjects({ category: slug === "interior" ? "interior" : divisionKey, limit: 6 }),
+      ]);
+      divServices = svcs;
+      projects = projRes.projects;
+    } catch {
+      // DB-less CI build fallback
+    }
 
     return (
       <>
@@ -83,7 +114,14 @@ export default async function ServiceOrHubPage({
                 </Link>
               </div>
               <div className="spotlight-img-box">
-                <img src={hub.hero_image} alt={hub.title} className="spotlight-photo" />
+                <Image
+                  src={hub.hero_image}
+                  alt={hub.title}
+                  className="spotlight-photo"
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 900px) 100vw, 50vw"
+                />
               </div>
             </div>
           </div>
@@ -121,10 +159,21 @@ export default async function ServiceOrHubPage({
   }
 
   // 2. Otherwise resolve individual specialized service (30 services)
-  const service = await getServiceBySlug(slug);
+  let service: Awaited<ReturnType<typeof getServiceBySlug>> = null;
+  try {
+    service = await getServiceBySlug(slug);
+  } catch {
+    notFound();
+  }
   if (!service) notFound();
 
-  const { projects: relatedProjects } = await listProjects({ category: service.division, limit: 3 });
+  let relatedProjects: Awaited<ReturnType<typeof listProjects>>["projects"] = [];
+  try {
+    const res = await listProjects({ category: service.division, limit: 3 });
+    relatedProjects = res.projects;
+  } catch {
+    // DB-less CI build fallback
+  }
 
   return (
     <>
@@ -169,7 +218,14 @@ export default async function ServiceOrHubPage({
             </div>
 
             <div className="spotlight-img-box">
-              <img src={service.hero_image} alt={service.name} className="spotlight-photo" />
+              <Image
+                src={service.hero_image}
+                alt={service.name}
+                className="spotlight-photo"
+                width={800}
+                height={600}
+                sizes="(max-width: 900px) 100vw, 50vw"
+              />
             </div>
           </div>
 

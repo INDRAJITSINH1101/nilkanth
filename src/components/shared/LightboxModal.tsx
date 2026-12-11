@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
 export interface LightboxSlide {
@@ -108,11 +109,16 @@ export function LightboxModal({
               ‹
             </button>
           )}
-          <img
+          <Image
             src={current.src}
             alt={current.title}
             className="lightbox-img"
+            width={1600}
+            height={1000}
+            sizes="95vw"
             style={{
+              width: "auto",
+              height: "auto",
               transform: `scale(${zoom})`,
               transition: "transform 0.25s ease",
             }}

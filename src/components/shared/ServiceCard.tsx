@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { PublicServiceDTO } from "@/lib/dto";
 
@@ -13,11 +14,12 @@ export function ServiceCard({
     <article className="service-ref-card">
       <div className="service-ref-top">
         <div className="service-ref-photo-box">
-          <img
+          <Image
             src={service.hero_image || "/images/gallery/654628309.jpg"}
             alt={service.name}
-            loading="lazy"
-            decoding="async"
+            width={160}
+            height={160}
+            sizes="160px"
           />
           <span className="service-ref-badge-num">{numLabel}</span>
         </div>

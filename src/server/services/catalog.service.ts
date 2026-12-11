@@ -84,7 +84,7 @@ async function _listProjectsRaw(filters: {
   }
 
   const rows = await dbQuery<RowDataPacket[]>(
-    `SELECT * FROM projects ${whereSql} ORDER BY sort_order ASC, id DESC ${limitSql}`,
+    `SELECT id, title, slug, category, category_name, image_url, video_url, location, year, description, is_featured, sort_order, client_name, built_up_area, scope_of_work, key_features, gallery_images FROM projects ${whereSql} ORDER BY sort_order ASC, id DESC ${limitSql}`,
     queryParams
   );
   return { projects: rows.map((r) => toProjectDTO(r)), total };

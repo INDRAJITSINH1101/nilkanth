@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/Primitives";
 import { listBlogs } from "@/server/services/catalog.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Architectural Insights & GDCR Guides",
@@ -13,7 +14,12 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogIndexPage() {
-  const blogs = await listBlogs(false);
+  let blogs: Awaited<ReturnType<typeof listBlogs>> = [];
+  try {
+    blogs = await listBlogs(false);
+  } catch {
+    // DB-less CI build fallback
+  }
 
   return (
     <>
@@ -42,12 +48,13 @@ export default async function BlogIndexPage() {
                 <article className="gallery-card" key={b.id}>
                   <Link prefetch={false} href={`/blog/${b.slug}`}>
                     <div className="gallery-thumb-wrap">
-                      <img
+                      <Image
                         src={b.cover_image}
                         alt={b.title}
                         className="gallery-thumb"
-                        loading="lazy"
-                        decoding="async"
+                        width={640}
+                        height={420}
+                        sizes="(max-width: 768px) 100vw, 33vw"
                       />
                     </div>
                   </Link>

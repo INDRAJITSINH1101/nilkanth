@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { PortfolioCatalog } from "@/components/shared/PortfolioCatalog";
 import { listProjects } from "@/server/services/catalog.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Portfolio Showcase — 33+ Architectural & Turnkey Landmarks",
@@ -12,15 +12,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/portfolio" },
 };
 
-export default async function PortfolioPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string; search?: string }>;
-}) {
-  const sp = await searchParams;
-  const category = sp.category || "all";
-  const search = sp.search || "";
-  const { projects } = await listProjects({ category, search });
+export default async function PortfolioPage() {
+  let projects: Awaited<ReturnType<typeof listProjects>>["projects"] = [];
+  try {
+    const res = await listProjects({});
+    projects = res.projects;
+  } catch {
+    // DB-less CI build fallback
+  }
 
   return (
     <>
@@ -39,11 +38,7 @@ export default async function PortfolioPage({
       <section className="section-padding bg-canvas">
         <div className="container">
           <Suspense fallback={<div className="ui-skeleton" style={{ height: 320 }} />}>
-            <PortfolioCatalog
-              initialProjects={projects}
-              initialCategory={category}
-              initialSearch={search}
-            />
+            <PortfolioCatalog initialProjects={projects} />
           </Suspense>
         </div>
       </section>

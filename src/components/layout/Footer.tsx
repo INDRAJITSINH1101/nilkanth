@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function Footer({
@@ -21,9 +22,11 @@ export function Footer({
         <div className="footer-grid">
           <div className="footer-col">
             <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", marginBottom: "1.25rem" }}>
-              <img
+              <Image
                 src="/images/logo-official.png"
                 alt="Nilkanth Architects"
+                width={120}
+                height={48}
                 style={{ height: "48px", width: "auto", background: "#fff", padding: "4px", borderRadius: "6px" }}
               />
               <div>

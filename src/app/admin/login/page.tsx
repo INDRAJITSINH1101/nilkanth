@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -62,10 +63,12 @@ function LoginFormInner() {
     >
       <div className="form-box" style={{ maxWidth: "430px", width: "100%" }}>
         <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
-          <img
+          <Image
             src="/images/logo-official.png"
             alt="Nilkanth Architects"
-            style={{ height: "54px", margin: "0 auto 0.85rem" }}
+            width={150}
+            height={54}
+            style={{ height: "54px", width: "auto", margin: "0 auto 0.85rem" }}
           />
           <h1 style={{ fontSize: "1.45rem", color: "var(--color-blue)", marginBottom: "0.3rem" }}>
             Nilkanth Studio Portal
