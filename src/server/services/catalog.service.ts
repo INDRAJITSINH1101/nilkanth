@@ -10,6 +10,7 @@ import {
   toServiceDTO,
   toServiceHubDTO,
   type FaqDTO,
+  type NavServiceDTO,
   type PublicBlogDTO,
   type PublicClientDTO,
   type PublicProjectDTO,
@@ -243,6 +244,24 @@ export const listServices = cache(async (division?: string): Promise<PublicServi
   const cachedFn = unstable_cache(
     () => _listServicesRaw(division),
     ["services-list", division || "all"],
+    { revalidate: 300, tags: ["services"] }
+  );
+  return cachedFn();
+});
+
+export const listNavServices = cache(async (): Promise<NavServiceDTO[]> => {
+  const cachedFn = unstable_cache(
+    async () => {
+      const rows = await dbQuery<RowDataPacket[]>(
+        "SELECT slug, name, division FROM services WHERE is_active = 1 ORDER BY sort_order ASC, id ASC"
+      );
+      return rows.map((r) => ({
+        slug: String(r.slug ?? ""),
+        name: String(r.name ?? ""),
+        division: String(r.division ?? "architecture"),
+      }));
+    },
+    ["services-nav-slim"],
     { revalidate: 300, tags: ["services"] }
   );
   return cachedFn();

@@ -1964,8 +1964,8 @@
             </tr>
             <tr>
               <td><strong>Public Website &amp; Admin UI</strong></td>
-              <td>Modular <code>src/components/ui/</code>, <code>shared/</code>, <code>layout/</code>, <code>admin/</code>, TanStack Query <code>src/hooks/admin/useAdminQueries.ts</code>, <code>next/dynamic</code> modals, all public routes + responsive Admin Studio (<code>/admin</code>) + <code>sitemap.ts</code> + <code>robots.ts</code>.</td>
-              <td><code>tsc --noEmit</code> (0 errors), <code>next lint</code> (0 errors), <code>npm run build</code> (18/18 static + dynamic routes, Shared JS <code>103 kB</code>), <code>sitemap.xml</code> has <code>76</code> URLs.</td>
+              <td>Modular <code>src/components/ui/</code> (including reusable theme-matched <code>SelectDropdown</code> across all 8 dropdowns), <code>shared/</code>, <code>layout/</code>, <code>admin/</code>, TanStack Query <code>useAdminQueries.ts</code> (<code>staleTime: 5m</code>), <code>next/dynamic</code> modals, <code>@fontsource</code> self-hosted fonts (zero Google Fonts timeout), slim <code>listNavServices()</code> DTO, <code>&lt;Link prefetch={false}&gt;</code>, 5-min runtime <code>unstable_cache</code> + <code>staleTimes: 300</code>, responsive Admin Studio (<code>/admin</code>), <code>sitemap.ts</code> + <code>robots.ts</code>.</td>
+              <td><code>tsc --noEmit</code> (0 errors), <code>next lint</code> (0 errors), <code>npm run build</code> verified, <code>sitemap.xml</code> has <code>76</code> URLs, zero <code>?_rsc=</code> prefetch spam.</td>
             </tr>
             <tr>
               <td><strong>Git &amp; Docs</strong></td>

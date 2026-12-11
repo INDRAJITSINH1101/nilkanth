@@ -44,6 +44,12 @@ export interface PublicServiceDTO {
   icon: string;
 }
 
+export interface NavServiceDTO {
+  slug: string;
+  name: string;
+  division: string;
+}
+
 export interface ServiceHubDTO {
   id: number;
   slug: string;

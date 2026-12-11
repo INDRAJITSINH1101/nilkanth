@@ -43,7 +43,17 @@ export default async function HomePage() {
   ]);
 
   const featuredProjects = projects.filter((p) => p.is_featured);
-  const showcaseProjects = featuredProjects.length > 0 ? featuredProjects : projects;
+  const showcaseProjects = (featuredProjects.length > 0 ? featuredProjects : projects)
+    .slice(0, 12)
+    .map((p) => ({
+      ...p,
+      design_philosophy: null,
+      structural_highlights: null,
+      materials_used: null,
+      client_testimonial: null,
+      key_features: [],
+      gallery_images: p.gallery_images.slice(0, 3),
+    }));
 
   return (
     <>
@@ -144,7 +154,7 @@ export default async function HomePage() {
               Explore luxury bungalows, hospitality venues, hospitals, commercial complexes, and industrial structures across Gujarat.
             </p>
           </div>
-          <PortfolioShowcase projects={showcaseProjects} />
+          <PortfolioShowcase projects={showcaseProjects} totalCount={projects.length} />
         </div>
       </section>
 

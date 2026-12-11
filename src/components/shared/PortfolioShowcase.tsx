@@ -24,7 +24,13 @@ const CATEGORIES = [
   { key: "consultancy", label: "Consultancy" },
 ];
 
-export function PortfolioShowcase({ projects }: { projects: PublicProjectDTO[] }) {
+export function PortfolioShowcase({
+  projects,
+  totalCount,
+}: {
+  projects: PublicProjectDTO[];
+  totalCount?: number;
+}) {
   const [category, setCategory] = useState("all");
   const [lightboxSlides, setLightboxSlides] = useState<{ src: string; title: string; subtitle?: string }[]>([]);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -75,7 +81,7 @@ export function PortfolioShowcase({ projects }: { projects: PublicProjectDTO[] }
 
       <div style={{ textAlign: "center", marginTop: "3rem" }}>
         <Link prefetch={false} href="/portfolio" className="btn btn-blue" style={{ color: "#fff" }}>
-          Explore Complete Portfolio ({projects.length} Landmarks) →
+          Explore Complete Portfolio ({totalCount ?? projects.length} Landmarks) →
         </Link>
       </div>
 

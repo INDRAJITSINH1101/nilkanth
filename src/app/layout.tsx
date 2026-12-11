@@ -1,26 +1,17 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/plus-jakarta-sans/400.css";
+import "@fontsource/plus-jakarta-sans/500.css";
+import "@fontsource/plus-jakarta-sans/600.css";
+import "@fontsource/plus-jakarta-sans/700.css";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { ToastProvider } from "@/components/ui/Primitives";
 import { LayoutChrome } from "@/components/layout/LayoutChrome";
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
-import { getSiteSettings, listServices } from "@/server/services/catalog.service";
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-body",
-  display: "swap",
-});
+import { getSiteSettings, listNavServices } from "@/server/services/catalog.service";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.nilkantharchitect.in";
 
@@ -49,21 +40,29 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  let services: Awaited<ReturnType<typeof listServices>> = [];
-  let settings: Record<string, string> = {};
+  let services: Awaited<ReturnType<typeof listNavServices>> = [];
+  let layoutSettings: Record<string, string> = {};
 
   try {
-    [services, settings] = await Promise.all([listServices(), getSiteSettings()]);
+    const [navSvcs, allSettings] = await Promise.all([listNavServices(), getSiteSettings()]);
+    services = navSvcs;
+    layoutSettings = {
+      contact_phone: allSettings.contact_phone || "",
+      contact_phone_raw: allSettings.contact_phone_raw || "",
+      contact_email: allSettings.contact_email || "",
+      contact_address: allSettings.contact_address || "",
+      whatsapp_url: allSettings.whatsapp_url || "",
+    };
   } catch (err) {
     console.error("[RootLayoutDataFallback]", err);
   }
 
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${plusJakarta.variable}`}>
+    <html lang="en">
       <body>
         <QueryProvider>
           <ToastProvider>
-            <LayoutChrome services={services} settings={settings}>
+            <LayoutChrome services={services} settings={layoutSettings}>
               {children}
             </LayoutChrome>
           </ToastProvider>

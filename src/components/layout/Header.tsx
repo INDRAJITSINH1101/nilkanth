@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { PublicServiceDTO } from "@/lib/dto";
+import type { NavServiceDTO } from "@/lib/dto";
 
 export function Header({
   services,
@@ -11,7 +11,7 @@ export function Header({
   phoneRaw = "+917984221915",
   email = "info@nilkantharchitect.in",
 }: {
-  services: PublicServiceDTO[];
+  services: NavServiceDTO[];
   phone?: string;
   phoneRaw?: string;
   email?: string;

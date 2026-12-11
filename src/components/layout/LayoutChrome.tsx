@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import type { PublicServiceDTO } from "@/lib/dto";
+import type { NavServiceDTO } from "@/lib/dto";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingActions } from "@/components/layout/FloatingActions";
@@ -14,7 +14,7 @@ export function LayoutChrome({
   settings,
 }: {
   children: ReactNode;
-  services: PublicServiceDTO[];
+  services: NavServiceDTO[];
   settings: Record<string, string>;
 }) {
   const pathname = usePathname();
