@@ -33,6 +33,8 @@ function sweepRateMap(map: Map<string, number[]>, now: number) {
   }
 }
 
+export const UNKNOWN_IP = "unknown";
+
 export function getClientIp(req: NextRequest): string {
   const trustProxy = process.env.TRUST_PROXY === "true";
   if (trustProxy) {
@@ -48,7 +50,21 @@ export function getClientIp(req: NextRequest): string {
       if (ip) return ip.slice(0, 64);
     }
   }
-  return "unknown";
+  return UNKNOWN_IP;
+}
+
+/** Returns a 429 response if the caller is over the public-API limit, otherwise null. */
+export function enforcePublicRateLimit(req: NextRequest): NextResponse | null {
+  const ip = getClientIp(req);
+  // If we cannot identify the client, do NOT share one tiny bucket across all visitors.
+  // Pages/API are cached (ISR), so use a high global safety ceiling instead.
+  const max = ip === UNKNOWN_IP ? 3000 : 120;
+  const rate = checkRateLimit(`public:${ip}`, max, 60_000);
+  if (rate.allowed) return null;
+  return NextResponse.json(
+    { success: false, error: "Too many requests" },
+    { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+  );
 }
 
 export function checkRateLimit(

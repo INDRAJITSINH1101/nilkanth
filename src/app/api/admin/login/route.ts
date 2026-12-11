@@ -5,7 +5,7 @@ import { parseJsonBodySafely } from "@/lib/api-handler";
 import { buildSessionCookieOptions, signSessionToken, verifyPassword } from "@/lib/auth";
 import { dbExecute, dbQuery } from "@/lib/db";
 import type { AdminRole } from "@/lib/dto";
-import { checkRateLimit, getClientIp, safeErrorResponse, verifySameOrigin } from "@/lib/security";
+import { checkRateLimit, getClientIp, safeErrorResponse, UNKNOWN_IP, verifySameOrigin } from "@/lib/security";
 import { loginSchema } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
@@ -22,10 +22,17 @@ export async function POST(req: NextRequest) {
 
     const { username, password } = parsed.data!;
     const windowMs = 15 * 60 * 1000;
-    const ipRate = checkRateLimit(`login:ip:${ip}`, 30, windowMs);
-    const userRate = checkRateLimit(`login:user:${username.toLowerCase()}:${ip}`, 10, windowMs);
-    if (!ipRate.allowed || !userRate.allowed) {
-      const retryAfterSec = Math.max(ipRate.retryAfterSec, userRate.retryAfterSec);
+    const user = username.toLowerCase();
+    const checks = [
+      checkRateLimit(`login:user:${user}:${ip}`, 10, windowMs),
+      checkRateLimit(`login:user-all:${user}`, 40, windowMs),
+    ];
+    if (ip !== UNKNOWN_IP) {
+      checks.push(checkRateLimit(`login:ip:${ip}`, 30, windowMs));
+    }
+    const blocked = checks.filter((c) => !c.allowed);
+    if (blocked.length > 0) {
+      const retryAfterSec = Math.max(...blocked.map((c) => c.retryAfterSec));
       return NextResponse.json(
         { success: false, error: "Too many login attempts. Please try again later." },
         { status: 429, headers: { "Retry-After": String(retryAfterSec) } }

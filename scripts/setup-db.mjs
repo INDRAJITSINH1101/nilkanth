@@ -65,6 +65,34 @@ async function main() {
 
     await conn.query(`USE \`${dbName}\``);
 
+    await conn.query(`
+      CREATE TABLE IF NOT EXISTS schema_migrations (
+        name VARCHAR(190) PRIMARY KEY,
+        applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    `);
+
+    const migrationsDir = path.join(rootDir, "database", "migrations");
+    const migrationFiles = fs.existsSync(migrationsDir)
+      ? fs.readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort()
+      : [];
+
+    // MySQL/MariaDB "already exists" errors: duplicate column / key / table
+    const ALREADY_APPLIED = new Set([1060, 1061, 1050]);
+
+    for (const file of migrationFiles) {
+      const [[done]] = await conn.query("SELECT COUNT(*) AS c FROM schema_migrations WHERE name = ?", [file]);
+      if (Number(done.c) > 0) continue;
+      try {
+        await conn.query(fs.readFileSync(path.join(migrationsDir, file), "utf8"));
+        console.log(`Migration applied: ${file}`);
+      } catch (err) {
+        if (!ALREADY_APPLIED.has(err.errno)) throw err;
+        console.log(`Migration already satisfied by schema: ${file}`);
+      }
+      await conn.query("INSERT INTO schema_migrations (name) VALUES (?)", [file]);
+    }
+
     const [[{ cnt }]] = await conn.query("SELECT COUNT(*) AS cnt FROM projects");
     if (Number(cnt) > 0 && !process.argv.includes("--reseed")) {
       console.log("Projects table not empty — skipping seed.sql (use --reseed to overwrite).");

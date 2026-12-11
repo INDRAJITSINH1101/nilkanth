@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import type { AdminRole, PublicProjectDTO } from "@/lib/dto";
 import {
@@ -229,9 +230,11 @@ export function ProjectsTab({ role }: { role: AdminRole }) {
                   <tr key={p.id}>
                     <td>
                       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                        <img
+                        <Image
                           src={p.image_url}
                           alt={p.title}
+                          width={52}
+                          height={38}
                           style={{ width: 52, height: 38, objectFit: "cover", borderRadius: 6, flexShrink: 0 }}
                         />
                         <div>

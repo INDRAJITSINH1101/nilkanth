@@ -52,6 +52,17 @@ function isValidSlug(slug: string): boolean {
   return Boolean(slug) && slug.length <= 180 && VALID_SLUG_RE.test(slug);
 }
 
+function toBooleanQuery(input: string): string {
+  return (
+    input
+      .replace(/[+\-<>()~*"@]/g, " ")
+      .split(/\s+/)
+      .filter((t) => t.length >= 3)
+      .map((t) => `+${t}*`)
+      .join(" ") || "zzzzzz_no_match"
+  );
+}
+
 async function _listProjectsRaw(filters: {
   category?: string;
   search?: string;
@@ -71,9 +82,8 @@ async function _listProjectsRaw(filters: {
     where.push("is_featured = 1");
   }
   if (filters.search && filters.search.trim()) {
-    const term = `%${filters.search.trim()}%`;
-    where.push("(title LIKE ? OR location LIKE ? OR category_name LIKE ? OR description LIKE ?)");
-    params.push(term, term, term, term);
+    where.push("MATCH(title, location, category_name, description) AGAINST (? IN BOOLEAN MODE)");
+    params.push(toBooleanQuery(filters.search.trim()));
   }
 
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";

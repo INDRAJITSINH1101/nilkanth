@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS `projects` (
   UNIQUE KEY `uq_projects_slug` (`slug`),
   KEY `idx_projects_cat_sort` (`category`, `sort_order`),
   KEY `idx_projects_featured` (`is_featured`, `sort_order`),
-  KEY `idx_projects_title` (`title`)
+  KEY `idx_projects_title` (`title`),
+  FULLTEXT KEY `ft_projects_search` (`title`, `location`, `category_name`, `description`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `service_hubs` (

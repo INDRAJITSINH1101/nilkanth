@@ -101,6 +101,7 @@ export default async function ProjectCaseStudyPage({
               </strong>
               <video
                 src={project.video_url}
+                poster={project.image_url}
                 controls
                 playsInline
                 preload="metadata"

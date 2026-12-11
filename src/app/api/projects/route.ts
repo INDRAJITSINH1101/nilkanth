@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkRateLimit, getClientIp, safeErrorResponse } from "@/lib/security";
+import { enforcePublicRateLimit, safeErrorResponse } from "@/lib/security";
 import { getProjectBySlug, listProjects } from "@/server/services/catalog.service";
 
 const CATEGORIES = new Set(["architecture", "construction", "interior", "commercial", "consultancy"]);
@@ -13,14 +13,8 @@ function clampInt(raw: string | null, fallback: number, min: number, max: number
 
 export async function GET(req: NextRequest) {
   try {
-    const ip = getClientIp(req);
-    const rate = checkRateLimit(`public:${ip}`, 120, 60_000);
-    if (!rate.allowed) {
-      return NextResponse.json(
-        { success: false, error: "Too many requests" },
-        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
-      );
-    }
+    const limited = enforcePublicRateLimit(req);
+    if (limited) return limited;
 
     const sp = req.nextUrl.searchParams;
     const slug = sp.get("slug");
@@ -37,7 +31,8 @@ export async function GET(req: NextRequest) {
 
     const rawCategory = sp.get("category");
     const category = rawCategory && CATEGORIES.has(rawCategory) ? rawCategory : undefined;
-    const search = (sp.get("search") || "").trim().slice(0, 64) || undefined;
+    const rawSearch = (sp.get("search") || "").trim().slice(0, 64);
+    const search = rawSearch.length >= 3 ? rawSearch : undefined;
     const featuredOnly = sp.get("featured") === "1" || sp.get("featured") === "true";
     const page = clampInt(sp.get("page"), 1, 1, 1000);
     const limit = clampInt(sp.get("limit"), 24, 1, 100);

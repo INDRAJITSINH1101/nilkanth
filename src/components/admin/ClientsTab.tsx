@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useState } from "react";
 import type { AdminRole, PublicClientDTO } from "@/lib/dto";
 import { uploadImageFile, useAdminClients, useAdminMutation } from "@/hooks/admin/useAdminQueries";
@@ -142,7 +144,7 @@ export function ClientsTab({ role }: { role: AdminRole }) {
               {clients.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    <img src={c.logo_url} alt={c.name} style={{ height: 38, maxWidth: 100, objectFit: "contain" }} />
+                    <Image src={c.logo_url} alt={c.name} width={100} height={38} style={{ height: 38, width: "auto", maxWidth: 100, objectFit: "contain" }} />
                   </td>
                   <td><strong>{c.name}</strong></td>
                   <td>{c.sort_order}</td>

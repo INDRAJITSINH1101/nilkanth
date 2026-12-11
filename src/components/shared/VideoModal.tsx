@@ -52,6 +52,7 @@ export function VideoModal({
             controls
             autoPlay
             playsInline
+            preload="metadata"
             style={{ width: "100%", maxHeight: "75vh", display: "block" }}
           />
         </div>

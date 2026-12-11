@@ -203,6 +203,7 @@ export function ProjectForm({
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
             {form.gallery_images.map((g, i) => (
               <div key={`${g}-${i}`} style={{ position: "relative", width: 72, height: 54 }}>
+                {/* Admin gallery preview may hold newly uploaded / blob URLs */}
                 <img src={g} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 6 }} />
                 <button
                   type="button"

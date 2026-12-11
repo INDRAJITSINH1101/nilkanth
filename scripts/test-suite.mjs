@@ -134,6 +134,14 @@ async function main() {
   const sqliJson = await sqli.res.json();
   record("SQLi search payload safely parameterized", sqli.res.status === 200 && sqliJson.projects?.length === 0, `count=${sqliJson.projects?.length}`);
 
+  // Public API not globally throttled (150 sequential calls without TRUST_PROXY -> zero 429)
+  let public429 = 0;
+  for (let i = 0; i < 150; i++) {
+    const r = await timedFetch(`${BASE_URL}/api/projects?page=1&limit=10`);
+    if (r.res.status === 429) public429 += 1;
+  }
+  record("150 sequential GET /api/projects return zero 429", public429 === 0, `429_count=${public429}`);
+
   // 4. Contact API Positive & Negative
   const badContact = await timedFetch(`${BASE_URL}/api/contact`, {
     method: "POST",
@@ -168,8 +176,16 @@ async function main() {
   });
   record("VIEWER blocked from POST /api/admin/projects (403)", viewerMutate.res.status === 403, `status=${viewerMutate.res.status}`);
 
+  // No collateral lockout: 35 bad logins on 35 random usernames must NOT block a valid editor login
+  for (let i = 0; i < 35; i++) {
+    await timedFetch(`${BASE_URL}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: `spray_user_${Date.now()}_${i}`, password: "wrongpassword123" }),
+    });
+  }
   const editorLogin = await loginAs("editor", process.env.SEED_EDITOR_PASSWORD || "Nilkanth#Editor2026!");
-  record("EDITOR Login succeeds", editorLogin.status === 200 && Boolean(editorLogin.cookie));
+  record("EDITOR Login succeeds after 35-user spray (no collateral 429)", editorLogin.status === 200 && Boolean(editorLogin.cookie), `status=${editorLogin.status}`);
 
   const editorUsers = await timedFetch(`${BASE_URL}/api/admin/users`, {
     headers: { Cookie: editorLogin.cookie },
