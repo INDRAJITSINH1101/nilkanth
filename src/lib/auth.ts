@@ -43,12 +43,14 @@ export async function signSessionToken(user: {
   username: string;
   fullName: string;
   role: AdminRole;
+  tokenVersion: number;
 }): Promise<string> {
   const expiresIn = process.env.JWT_EXPIRES_IN || "8h";
   return new SignJWT({
     username: user.username,
     fullName: user.fullName,
     role: user.role,
+    tv: user.tokenVersion,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(String(user.id))
@@ -57,7 +59,7 @@ export async function signSessionToken(user: {
     .sign(getJwtSecretKey());
 }
 
-export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
+export async function verifySessionToken(token: string): Promise<(SessionPayload & { tv: number }) | null> {
   try {
     const { payload } = await jwtVerify(token, getJwtSecretKey(), {
       algorithms: ["HS256"],
@@ -68,6 +70,7 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
       username: String(payload.username),
       fullName: String(payload.fullName || payload.username),
       role: payload.role as AdminRole,
+      tv: Number(payload.tv ?? 0),
     };
   } catch {
     return null;
@@ -82,13 +85,14 @@ export async function getSessionUser(): Promise<SessionPayload | null> {
   const claims = await verifySessionToken(token);
   if (!claims) return null;
 
-  // Re-verify active status and current role against MySQL so revoked accounts fail immediately
+  // Re-verify active status, token_version, and current role against MySQL
   const rows = await dbQuery<RowDataPacket[]>(
-    "SELECT id, username, full_name, role, is_active FROM admin_users WHERE id = ? LIMIT 1",
+    "SELECT id, username, full_name, role, is_active, token_version FROM admin_users WHERE id = ? LIMIT 1",
     [Number(claims.sub)]
   );
   const row = rows[0];
   if (!row || !row.is_active) return null;
+  if (Number(row.token_version ?? 0) !== claims.tv) return null;
 
   return {
     sub: String(row.id),

@@ -24,7 +24,22 @@ function loadEnvLocal() {
 }
 
 async function main() {
+  const force = process.argv.includes("--force");
+  if (process.env.NODE_ENV === "production" && !force) {
+    console.error("Refusing to run setup-db in production without --force.");
+    process.exit(1);
+  }
+
   loadEnvLocal();
+
+  const required = ["SEED_SUPER_ADMIN_PASSWORD", "SEED_EDITOR_PASSWORD", "SEED_VIEWER_PASSWORD"];
+  for (const k of required) {
+    const v = process.env[k];
+    if (!v || v.length < 12 || v.startsWith("replace-")) {
+      console.error(`Missing or weak ${k} (min 12 chars, not the .env.example placeholder).`);
+      process.exit(1);
+    }
+  }
 
   const dbHost = process.env.DB_HOST || "127.0.0.1";
   const dbPort = Number(process.env.DB_PORT || 3306);
@@ -50,30 +65,35 @@ async function main() {
 
     await conn.query(`USE \`${dbName}\``);
 
-    const seedSql = fs.readFileSync(path.join(rootDir, "database", "seed.sql"), "utf8");
-    await conn.query(seedSql);
-    console.log("Core domain seed data applied cleanly.");
+    const [[{ cnt }]] = await conn.query("SELECT COUNT(*) AS cnt FROM projects");
+    if (Number(cnt) > 0 && !process.argv.includes("--reseed")) {
+      console.log("Projects table not empty — skipping seed.sql (use --reseed to overwrite).");
+    } else {
+      const seedSql = fs.readFileSync(path.join(rootDir, "database", "seed.sql"), "utf8");
+      await conn.query(seedSql);
+      console.log("Core domain seed data applied cleanly.");
+    }
 
     const seedUsers = [
       {
         username: "admin",
         email: "admin@nilkantharchitect.in",
         full_name: "Nilkanth Super Admin",
-        password: process.env.SEED_SUPER_ADMIN_PASSWORD || "Nilkanth#Super2026!",
+        password: process.env.SEED_SUPER_ADMIN_PASSWORD,
         role: "SUPER_ADMIN",
       },
       {
         username: "editor",
         email: "editor@nilkantharchitect.in",
         full_name: "Studio Content Editor",
-        password: process.env.SEED_EDITOR_PASSWORD || "Nilkanth#Editor2026!",
+        password: process.env.SEED_EDITOR_PASSWORD,
         role: "EDITOR",
       },
       {
         username: "viewer",
         email: "viewer@nilkantharchitect.in",
         full_name: "Audit & Operations Viewer",
-        password: process.env.SEED_VIEWER_PASSWORD || "Nilkanth#Viewer2026!",
+        password: process.env.SEED_VIEWER_PASSWORD,
         role: "VIEWER",
       },
     ];
@@ -83,12 +103,7 @@ async function main() {
       await conn.execute(
         `INSERT INTO admin_users (username, email, full_name, password_hash, role, is_active)
          VALUES (?, ?, ?, ?, ?, 1)
-         ON DUPLICATE KEY UPDATE
-           email = VALUES(email),
-           full_name = VALUES(full_name),
-           password_hash = VALUES(password_hash),
-           role = VALUES(role),
-           is_active = 1`,
+         ON DUPLICATE KEY UPDATE id = id`,
         [u.username, u.email, u.full_name, hash, u.role]
       );
     }

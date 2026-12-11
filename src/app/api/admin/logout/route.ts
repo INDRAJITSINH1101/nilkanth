@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { recordAuditLog } from "@/lib/audit";
 import { buildSessionCookieOptions, getSessionUser } from "@/lib/auth";
+import { dbExecute } from "@/lib/db";
 import { getClientIp, verifySameOrigin } from "@/lib/security";
 
 export async function POST(req: NextRequest) {
@@ -10,6 +11,7 @@ export async function POST(req: NextRequest) {
 
   const user = await getSessionUser();
   if (user) {
+    await dbExecute("UPDATE admin_users SET token_version = token_version + 1 WHERE id = ?", [Number(user.sub)]);
     await recordAuditLog({
       userId: Number(user.sub),
       actorUsername: user.username,

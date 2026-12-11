@@ -5,12 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { NavServiceDTO } from "@/lib/dto";
+import { DEFAULT_CONTACT } from "@/lib/site-config";
 
 export function Header({
   services,
-  phone = "+91 7984221915",
-  phoneRaw = "+917984221915",
-  email = "info@nilkantharchitect.in",
+  phone = DEFAULT_CONTACT.phone,
+  phoneRaw = DEFAULT_CONTACT.phoneRaw,
+  email = DEFAULT_CONTACT.email,
 }: {
   services: NavServiceDTO[];
   phone?: string;

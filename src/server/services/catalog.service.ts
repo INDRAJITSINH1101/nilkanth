@@ -43,12 +43,22 @@ async function ensureUniqueSlug(table: "projects" | "blogs", baseSlug: string, e
   }
 }
 
+const PUBLIC_COLS =
+  "id, title, slug, category, category_name, image_url, video_url, location, year, description, is_featured, sort_order, client_name, built_up_area, scope_of_work, key_features, gallery_images";
+const FULL_COLS = `${PUBLIC_COLS}, design_philosophy, structural_highlights, materials_used, client_testimonial`;
+const VALID_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function isValidSlug(slug: string): boolean {
+  return Boolean(slug) && slug.length <= 180 && VALID_SLUG_RE.test(slug);
+}
+
 async function _listProjectsRaw(filters: {
   category?: string;
   search?: string;
   featuredOnly?: boolean;
   page?: number;
   limit?: number;
+  full?: boolean;
 } = {}): Promise<{ projects: PublicProjectDTO[]; total: number }> {
   const where: string[] = [];
   const params: unknown[] = [];
@@ -84,7 +94,7 @@ async function _listProjectsRaw(filters: {
   }
 
   const rows = await dbQuery<RowDataPacket[]>(
-    `SELECT id, title, slug, category, category_name, image_url, video_url, location, year, description, is_featured, sort_order, client_name, built_up_area, scope_of_work, key_features, gallery_images FROM projects ${whereSql} ORDER BY sort_order ASC, id DESC ${limitSql}`,
+    `SELECT ${filters.full ? FULL_COLS : PUBLIC_COLS} FROM projects ${whereSql} ORDER BY sort_order ASC, id DESC ${limitSql}`,
     queryParams
   );
   return { projects: rows.map((r) => toProjectDTO(r)), total };
@@ -96,13 +106,18 @@ export const listProjects = cache(async (filters: {
   featuredOnly?: boolean;
   page?: number;
   limit?: number;
+  full?: boolean;
 } = {}): Promise<{ projects: PublicProjectDTO[]; total: number }> => {
+  if (filters.search && filters.search.trim()) {
+    return _listProjectsRaw(filters);
+  }
   const key = JSON.stringify({
     c: filters.category || "all",
     s: filters.search?.trim() || "",
     f: Boolean(filters.featuredOnly),
     p: filters.page || 1,
     l: filters.limit || 0,
+    u: Boolean(filters.full),
   });
   const cachedFn = unstable_cache(
     () => _listProjectsRaw(filters),
@@ -113,6 +128,7 @@ export const listProjects = cache(async (filters: {
 });
 
 export const getProjectBySlug = cache(async (slug: string): Promise<PublicProjectDTO | null> => {
+  if (!isValidSlug(slug)) return null;
   const cachedFn = unstable_cache(
     async () => {
       const rows = await dbQuery<RowDataPacket[]>(
@@ -268,6 +284,7 @@ export const listNavServices = cache(async (): Promise<NavServiceDTO[]> => {
 });
 
 export const getServiceBySlug = cache(async (slug: string): Promise<PublicServiceDTO | null> => {
+  if (!isValidSlug(slug)) return null;
   const cachedFn = unstable_cache(
     async () => {
       const rows = await dbQuery<RowDataPacket[]>(
@@ -394,6 +411,7 @@ export const listBlogs = cache(async (includeDrafts = false): Promise<PublicBlog
 });
 
 export const getBlogBySlug = cache(async (slug: string, includeDrafts = false): Promise<PublicBlogDTO | null> => {
+  if (!isValidSlug(slug)) return null;
   const cachedFn = unstable_cache(
     async () => {
       const sql = includeDrafts

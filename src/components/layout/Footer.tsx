@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { DEFAULT_CONTACT } from "@/lib/site-config";
 
 export function Footer({
-  phone = "+91 7984221915",
-  phoneRaw = "+917984221915",
-  email = "info@nilkantharchitect.in",
+  phone = DEFAULT_CONTACT.phone,
+  phoneRaw = DEFAULT_CONTACT.phoneRaw,
+  email = DEFAULT_CONTACT.email,
   address = "421, 4th Floor (Lift no 6), Ridham Plaza complex, near Amar Jawan Circle, Nikol, Ahmedabad, Gujarat 382350",
   whatsappUrl = "https://wa.me/917984221915",
 }: {

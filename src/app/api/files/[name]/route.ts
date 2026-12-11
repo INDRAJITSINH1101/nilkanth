@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readFile } from "fs/promises";
-import path from "path";
+import { UPLOADS_ROOT } from "@/lib/paths";
 import { resolveSafeUploadPath } from "@/lib/security";
 
 const NAME_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|gif)$/;
@@ -18,8 +18,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ nam
     return NextResponse.json({ success: false, error: "Not found" }, { status: 404 });
   }
   try {
-    const uploadsRoot = path.join(process.cwd(), "public", "uploads");
-    const file = await readFile(resolveSafeUploadPath(uploadsRoot, name));
+    const file = await readFile(resolveSafeUploadPath(UPLOADS_ROOT, name));
     return new NextResponse(new Uint8Array(file), {
       status: 200,
       headers: {

@@ -19,6 +19,7 @@ export const GET = createAdminHandler({
       search: sp.get("search") || undefined,
       page: sp.get("page") ? Number(sp.get("page")) : undefined,
       limit: sp.get("limit") ? Number(sp.get("limit")) : undefined,
+      full: true,
     });
     return NextResponse.json({ success: true, ...result });
   },

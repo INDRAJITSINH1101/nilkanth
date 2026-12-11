@@ -34,16 +34,19 @@ function sweepRateMap(map: Map<string, number[]>, now: number) {
 }
 
 export function getClientIp(req: NextRequest): string {
-  // Set by the trusted proxy (nginx: proxy_set_header X-Real-IP $remote_addr)
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) return realIp.trim().slice(0, 64);
+  const trustProxy = process.env.TRUST_PROXY === "true";
+  if (trustProxy) {
+    // Set by the trusted proxy (nginx: proxy_set_header X-Real-IP $remote_addr)
+    const realIp = req.headers.get("x-real-ip");
+    if (realIp) return realIp.trim().slice(0, 64);
 
-  // Use the entry added by OUR proxy (counted from the right), never the first (client-controlled) one
-  const xff = req.headers.get("x-forwarded-for");
-  if (xff) {
-    const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
-    const ip = parts[Math.max(0, parts.length - TRUSTED_PROXY_HOPS)];
-    if (ip) return ip.slice(0, 64);
+    // Use the entry added by OUR proxy (counted from the right), never the first (client-controlled) one
+    const xff = req.headers.get("x-forwarded-for");
+    if (xff) {
+      const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
+      const ip = parts[Math.max(0, parts.length - TRUSTED_PROXY_HOPS)];
+      if (ip) return ip.slice(0, 64);
+    }
   }
   return "unknown";
 }

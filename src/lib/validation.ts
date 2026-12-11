@@ -1,15 +1,5 @@
 import { z } from "zod";
 
-export function sanitizeRedirectPath(nextPath: string | null | undefined, fallback = "/admin"): string {
-  if (!nextPath || typeof nextPath !== "string") return fallback;
-  const trimmed = nextPath.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
-    return fallback;
-  }
-  if (/^[a-zA-Z]+:/.test(trimmed)) return fallback;
-  return trimmed;
-}
-
 const SAFE_URL_REGEX = /^(https?:\/\/|\/(?!\/))[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+$/;
 
 export const safeUrlSchema = z
@@ -19,6 +9,27 @@ export const safeUrlSchema = z
   .refine((val) => !val || SAFE_URL_REGEX.test(val), {
     message: "URL must be a safe relative path or http/https URL",
   });
+
+export const safeImageUrlSchema = safeUrlSchema.refine(
+  (val) => {
+    if (!val || !val.startsWith("http")) return true;
+    if (typeof window !== "undefined") return true;
+    const allowedHosts = (process.env.IMAGE_HOSTS || "")
+      .split(",")
+      .map((h) => h.trim().toLowerCase())
+      .filter(Boolean);
+    if (allowedHosts.length === 0) return false;
+    try {
+      const host = new URL(val).hostname.toLowerCase();
+      return allowedHosts.includes(host);
+    } catch {
+      return false;
+    }
+  },
+  {
+    message: "External image URL host is not in IMAGE_HOSTS allow-list",
+  }
+);
 
 export const slugSchema = z
   .string()
@@ -72,7 +83,7 @@ export const projectInputSchema = z.object({
   slug: z.string().trim().max(200).optional().or(z.literal("")),
   category: projectCategorySchema,
   category_name: z.string().trim().max(120).optional().or(z.literal("")),
-  image_url: safeUrlSchema.refine((v) => v.length > 0, "Cover image URL is required"),
+  image_url: safeImageUrlSchema.refine((v) => v.length > 0, "Cover image URL is required"),
   video_url: safeUrlSchema.optional().nullable().or(z.literal("")),
   location: z.string().trim().min(2, "Location is required").max(180),
   year: z.string().trim().min(2, "Year is required").max(20),
@@ -86,14 +97,14 @@ export const projectInputSchema = z.object({
   structural_highlights: z.string().trim().max(3000).optional().nullable().or(z.literal("")),
   materials_used: z.string().trim().max(3000).optional().nullable().or(z.literal("")),
   key_features: z.array(z.string().trim().min(1).max(200)).max(30).default([]),
-  gallery_images: z.array(safeUrlSchema).max(60).default([]),
+  gallery_images: z.array(safeImageUrlSchema).max(60).default([]),
   client_testimonial: z.string().trim().max(2000).optional().nullable().or(z.literal("")),
 });
 
 export const clientInputSchema = z.object({
   id: z.coerce.number().int().positive().optional(),
   name: z.string().trim().min(2, "Client name is required").max(160),
-  logo_url: safeUrlSchema.refine((v) => v.length > 0, "Logo image URL is required"),
+  logo_url: safeImageUrlSchema.refine((v) => v.length > 0, "Logo image URL is required"),
   website_url: safeUrlSchema.optional().nullable().or(z.literal("")),
   sort_order: z.coerce.number().int().min(0).max(9999).default(0),
   is_active: z.coerce.boolean().default(true),
@@ -105,7 +116,7 @@ export const blogInputSchema = z.object({
   slug: z.string().trim().max(200).optional().or(z.literal("")),
   excerpt: z.string().trim().min(10, "Excerpt is required").max(1000),
   content: z.string().trim().min(20, "Article content is required").max(100_000),
-  cover_image: safeUrlSchema.default("/images/gallery/654628309.jpg"),
+  cover_image: safeImageUrlSchema.default("/images/gallery/654628309.jpg"),
   author: z.string().trim().min(2).max(120).default("Nilkanth Architects"),
   category: z.string().trim().min(2).max(80).default("Architecture"),
   read_time: z.string().trim().min(2).max(40).default("5 min read"),

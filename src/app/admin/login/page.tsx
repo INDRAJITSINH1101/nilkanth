@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { loginSchema, sanitizeRedirectPath } from "@/lib/validation";
+import { sanitizeRedirectPath } from "@/lib/security";
+import { loginSchema } from "@/lib/validation";
 
 function LoginFormInner() {
   const router = useRouter();

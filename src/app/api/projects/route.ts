@@ -3,6 +3,7 @@ import { checkRateLimit, getClientIp, safeErrorResponse } from "@/lib/security";
 import { getProjectBySlug, listProjects } from "@/server/services/catalog.service";
 
 const CATEGORIES = new Set(["architecture", "construction", "interior", "commercial", "consultancy"]);
+const VALID_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function clampInt(raw: string | null, fallback: number, min: number, max: number): number {
   const n = Number(raw);
@@ -24,6 +25,9 @@ export async function GET(req: NextRequest) {
     const sp = req.nextUrl.searchParams;
     const slug = sp.get("slug");
     if (slug) {
+      if (slug.length > 180 || !VALID_SLUG_RE.test(slug)) {
+        return NextResponse.json({ success: false, error: "Project not found" }, { status: 404 });
+      }
       const project = await getProjectBySlug(slug);
       if (!project) {
         return NextResponse.json({ success: false, error: "Project not found" }, { status: 404 });

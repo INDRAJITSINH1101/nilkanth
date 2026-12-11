@@ -9,6 +9,7 @@ jobs:
         with: { node-version: 20, cache: npm }
       - run: npm ci
       - run: npx tsc --noEmit
+      - run: npm test
       - run: npx next lint
       - run: npm audit --omit=dev --audit-level=high
       - run: npx next build

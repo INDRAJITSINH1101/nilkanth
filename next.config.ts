@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
+const imageHosts = (process.env.IMAGE_HOSTS || "")
+  .split(",")
+  .map((h) => h.trim())
+  .filter(Boolean);
 
 const cspDirectives = [
   "default-src 'self'",
@@ -32,7 +36,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "**" }],
+    remotePatterns: imageHosts.map((hostname) => ({ protocol: "https" as const, hostname })),
   },
   serverExternalPackages: ["isomorphic-dompurify", "jsdom", "mysql2", "bcryptjs"],
   experimental: {

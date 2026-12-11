@@ -27,6 +27,7 @@ Production-ready, security-hardened **Next.js App Router + TypeScript + MySQL** 
    ```powershell
    npm install
    npm run db:setup
+   # Flags: pass `--reseed` to overwrite existing domain rows, or `--force` in NODE_ENV=production
    ```
 4. **Run Development or Staging Production Server**:
    ```powershell

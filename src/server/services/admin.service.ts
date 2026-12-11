@@ -134,8 +134,13 @@ export async function updateAdminUser(
   if (input.password && input.password.trim().length >= 10) {
     const hash = await hashPassword(input.password);
     await dbExecute(
-      "UPDATE admin_users SET role = ?, is_active = ?, full_name = ?, password_hash = ? WHERE id = ?",
+      "UPDATE admin_users SET role = ?, is_active = ?, full_name = ?, password_hash = ?, token_version = token_version + 1 WHERE id = ?",
       [newRole, newActive, newName, hash, id]
+    );
+  } else if (newActive === 0) {
+    await dbExecute(
+      "UPDATE admin_users SET role = ?, is_active = ?, full_name = ?, token_version = token_version + 1 WHERE id = ?",
+      [newRole, newActive, newName, id]
     );
   } else {
     await dbExecute(

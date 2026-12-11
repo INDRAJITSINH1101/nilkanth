@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
-import path from "path";
 import crypto from "crypto";
+import sharp from "sharp";
 import { recordAuditLog } from "@/lib/audit";
 import { getSessionUser, hasAllowedRole } from "@/lib/auth";
+import { UPLOADS_ROOT } from "@/lib/paths";
 import {
   checkRateLimit,
   detectSafeImageSignature,
@@ -63,12 +64,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadsRoot = path.join(process.cwd(), "public", "uploads");
-    await mkdir(uploadsRoot, { recursive: true });
+    await mkdir(UPLOADS_ROOT, { recursive: true });
 
     const safeFilename = `${crypto.randomUUID()}.${sig.ext}`;
-    const targetPath = resolveSafeUploadPath(uploadsRoot, safeFilename);
-    await writeFile(targetPath, buffer);
+    const targetPath = resolveSafeUploadPath(UPLOADS_ROOT, safeFilename);
+    const cleanBuffer = sig.ext === "gif" ? buffer : await sharp(buffer).rotate().toBuffer();
+    await writeFile(targetPath, cleanBuffer);
 
     const publicUrl = `/uploads/${safeFilename}`;
     await recordAuditLog({

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseJsonBodySafely } from "@/lib/api-handler";
+import { sendInquiryEmail } from "@/lib/mailer";
 import { checkRateLimit, getClientIp, safeErrorResponse, verifySameOrigin } from "@/lib/security";
 import { contactSchema } from "@/lib/validation";
 import { createInquiry } from "@/server/services/admin.service";
@@ -49,6 +50,16 @@ export async function POST(req: NextRequest) {
       message: data.message,
       ip_address: ip,
     });
+
+    void sendInquiryEmail({
+      id,
+      full_name: data.full_name,
+      phone: data.phone,
+      email: data.email || undefined,
+      service_interest: data.service_interest,
+      project_location: data.project_location || undefined,
+      message: data.message,
+    }).catch((e) => console.error("[MailError]", e));
 
     return NextResponse.json(
       {

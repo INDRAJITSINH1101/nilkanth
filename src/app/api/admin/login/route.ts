@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     const { username, password } = parsed.data!;
     const windowMs = 15 * 60 * 1000;
     const ipRate = checkRateLimit(`login:ip:${ip}`, 30, windowMs);
-    const userRate = checkRateLimit(`login:user:${username.toLowerCase()}`, 10, windowMs);
+    const userRate = checkRateLimit(`login:user:${username.toLowerCase()}:${ip}`, 10, windowMs);
     if (!ipRate.allowed || !userRate.allowed) {
       const retryAfterSec = Math.max(ipRate.retryAfterSec, userRate.retryAfterSec);
       return NextResponse.json(
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     }
 
     const rows = await dbQuery<RowDataPacket[]>(
-      "SELECT id, username, full_name, password_hash, role, is_active FROM admin_users WHERE username = ? LIMIT 1",
+      "SELECT id, username, full_name, password_hash, role, is_active, token_version FROM admin_users WHERE username = ? LIMIT 1",
       [username]
     );
     const userRow = rows[0];
@@ -65,6 +65,7 @@ export async function POST(req: NextRequest) {
       username: String(userRow.username),
       fullName: String(userRow.full_name),
       role,
+      tokenVersion: Number(userRow.token_version ?? 0),
     });
 
     await dbExecute("UPDATE admin_users SET last_login_at = NOW() WHERE id = ?", [userRow.id]);
