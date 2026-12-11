@@ -14,7 +14,7 @@
 | Missing RBAC | No role differentiation | 3-role matrix (`SUPER_ADMIN`, `EDITOR`, `VIEWER`) enforced server-side (`401`/`403`) |
 | Stored XSS in Blogs | Raw `dangerouslySetInnerHTML` | `DOMPurify` allowlist (`sanitizeBlogHtml`) strips `<script>`, `<iframe>`, `on*`, `javascript:` on save & render |
 | Unrestricted File Upload | Client `accept="image/*"` only | Magic-byte binary inspection (`JPEG/PNG/WebP/GIF` only), SVG banned, 5MB limit, UUID filename, `path.resolve` guard |
-| Injection & Abuse | No Zod schemas or throttling | Shared Zod schemas (`src/lib/validation.ts`), `mysql2` prepared statements, rate limiter (`429`), Same-Origin CSRF, 150KB body cap (`413`) |
+| Injection & Abuse | No Zod schemas or throttling | Shared Zod v4 (`^4.6.7`) schemas (`src/lib/validation.ts`), `mysql2` prepared statements, bounded rate limiter (`429`, per-IP + per-username, rightmost trusted proxy IP + memory sweep), Same-Origin CSRF + contact honeypot, 150KB body cap (`413`) |
 | Missing HTTP Headers | Default static headers | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CSP`, `poweredByHeader: false` |
 | Insecure Links & Crawling | `http://wa.me` + `/admin` not in `robots.txt` | Upgraded to `https://wa.me`; `/admin/` and `/api/` disallowed in `src/app/robots.ts` |
 
@@ -32,7 +32,8 @@
 - `Stored XSS stripped in saved blog HTML` -> **PASS (`<script>` & `onerror` removed)**
 - `Fake PHP disguised as .jpg rejected` -> **PASS (`400`)**
 - `SVG script upload blocked` -> **PASS (`400`)**
-- `Valid PNG magic-byte upload succeeds` -> **PASS (`201`)**
+- `Valid PNG magic-byte upload succeeds` -> **PASS (`201`)** & served dynamically via `/uploads/*` (`200`, `image/png`)
 - `Login brute-force triggers 429 rate limit` -> **PASS (`429`)**
+- `Rotating X-Forwarded-For spoofing still triggers 429 for admin` -> **PASS (`429`)**
 - `OWASP Security Headers` -> **PASS (`XFO=DENY`, `nosniff`, `CSP` verified)**
 - `Built .next/static contains zero secrets/default creds` -> **PASS**
