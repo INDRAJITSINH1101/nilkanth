@@ -5,21 +5,21 @@
 
 ## 1. Functional & Route Coverage (`PASS`)
 All core, service hub, dynamic service, portfolio, blog, and SEO routes verified HTTP `200` (and `404` for unknown routes):
-- `/` (Home): `200 OK` (`337ms`)
-- `/about`: `200 OK` (`265ms`)
-- `/services`: `200 OK` (`240ms`)
-- `/services/architecture`, `/construction`, `/consultancy`, `/interior`: `200 OK` (`90–183ms`)
-- `/services/architecture-design`, `/turnkey-construction`: `200 OK` (`126–131ms`)
-- `/portfolio` & `/portfolio?search=Nikol`: `200 OK` (`141ms` / `83ms`)
-- `/portfolio/modern-bungalow-design`: `200 OK` (`88ms`)
-- `/blog` & `/blog/gdcr-guidelines-auda-amc-sanctions`: `200 OK` (`79ms` / `145ms`)
-- `/contact`: `200 OK` (`101ms`)
+- `/` (Home): `200 OK` (`832ms`)
+- `/about`: `200 OK` (`102ms`)
+- `/services`: `200 OK` (`85ms`)
+- `/services/architecture`, `/construction`, `/consultancy`, `/interior`: `200 OK` (`59–115ms`)
+- `/services/architecture-design`, `/turnkey-construction`: `200 OK` (`102–146ms`)
+- `/portfolio` & `/portfolio?search=Nikol`: `200 OK` (`98ms` / `103ms`)
+- `/portfolio/modern-bungalow-design`: `200 OK` (`85ms`)
+- `/blog` & `/blog/gdcr-guidelines-auda-amc-sanctions`: `200 OK` (`61ms` / `74ms`)
+- `/contact`: `200 OK` (`122ms`)
 - `/sitemap.xml`: `200 OK` (`76` dynamic URLs)
 - `/robots.txt`: `200 OK` (disallows `/admin/` & `/api/`)
 - Unknown route (`/non-existent-architect-page-xyz`): `404 Not Found`
 
 ## 2. API Contract Verification (`PASS`)
-- `GET /api/health` -> `200` (`{ ok: true, database: "connected" }`, `268ms`)
+- `GET /api/health` -> `200` (`{ ok: true, database: "connected" }`)
 - `GET /api/projects` -> `200` (`33` seeded projects preserved)
 - `POST /api/contact` (invalid payload) -> `400`
 - `POST /api/contact` (valid payload) -> `201` (`status: "success"`)
@@ -28,7 +28,7 @@ All core, service hub, dynamic service, portfolio, blog, and SEO routes verified
 
 ## 3. Database Backup & Restore Verification (`PASS`)
 Executed: `powershell -ExecutionPolicy Bypass -File scripts/backup-db.ps1 -VerifyRestore`
-- Backup generated: `154.42 KB` (`SHA256: CDB254D927B12945BB0D58AB23EB69A75C344CAAE4C326BAC2572D8B21F4FE26`)
+- Backup generated: `157.31 KB` (`SHA256: 3FD49126262621F6015496DFBBB1C0FD612DC90D441C85658B9511EC11E19C8F`)
 - Restored into temporary database `nilkanth_verify_restore` and verified row counts:
   - `projects`: `33`
   - `services`: `30`
@@ -45,4 +45,4 @@ Executed: `powershell -ExecutionPolicy Bypass -File scripts/backup-db.ps1 -Verif
 - `npm run build` (`next build`):
   - Shared First Load JS: `103 kB`
   - Edge Middleware: `39.2 kB`
-  - Consolidated 4x duplicated 86.5KB CSS into a single stylesheet (`src/app/globals.css`), added `next/font/google`, lazy-loaded modals via `next/dynamic`, and removed duplicate `drive_projects/` media bloat.
+  - Consolidated 4x duplicated 86.5KB CSS into a single stylesheet (`src/app/globals.css`), self-hosted `@fontsource/space-grotesk` & `@fontsource/plus-jakarta-sans` fonts, added `React.cache()` + `unstable_cache` (5-min TTL) + `experimental.staleTimes` (`300s`), lazy-loaded modals via `next/dynamic`, removed duplicate `drive_projects/` media bloat, and compressed `48` oversized `public/images/` files (`59.72 MB -> 15.32 MB`, saving `45,461 KB`).
